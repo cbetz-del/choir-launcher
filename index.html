@@ -18,19 +18,25 @@
   img { width:150px; height:150px; }
   h1 { margin:0; font-size:26px; }
   a { display:inline-block; padding:14px 28px; background:#f4b63f; color:#1b1402; border-radius:8px; font-weight:700; text-decoration:none; }
+  body:not(.stay) > * { visibility:hidden; }
   a:focus-visible { outline:3px solid #fff; outline-offset:3px; }
 </style>
 </head>
 <body>
+<noscript><style>body > * { visibility:visible !important; }</style></noscript>
 <img src="icon-512.png" alt="">
 <h1>Choir Command Center</h1>
 <a id="open" href="https://script.google.com/a/macros/d230.org/s/AKfycbzBQPqfGAydQe9VEtFIIdsRXMZIdndItmM80HbpGXzqyvF--VhRkVPxq4FNMFR6YaqL0g/exec">Open</a>
 <script>
-  // Opened from the home screen or Dock: go straight to the app. Opened in a browser: stay, so the icon can be added.
-  var installed = /[?&]launch=1/.test(location.search) || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  var back = false;
-  try { back = sessionStorage.getItem('went') === '1'; sessionStorage.setItem('went', installed ? '1' : ''); } catch (e) {}
-  if (installed && !back) location.href = document.getElementById('open').href;
+  // Always go straight to the app. Add ?add to the address to stay here and add the icon to a device.
+  var link = document.getElementById('open');
+  if (/[?&]add\b/.test(location.search)) {
+    document.body.className = 'stay';
+  } else {
+    location.replace(link.href);
+    // If the app has not opened after a few seconds, show the button.
+    setTimeout(function () { document.body.className = 'stay'; }, 4000);
+  }
 </script>
 </body>
 </html>
