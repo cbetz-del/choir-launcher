@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Choir Command Center</title>
+<meta name="theme-color" content="#14284f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Choir">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="tab.svg" type="image/svg+xml">
+<link rel="alternate icon" href="tab-64.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html, body { height:100%; }
+  body { margin:0; display:grid; place-content:center; justify-items:center; gap:18px; padding:24px; box-sizing:border-box; background:#14284f; color:#fff; font:17px/1.4 system-ui, Verdana, sans-serif; text-align:center; }
+  img { width:150px; height:150px; }
+  h1 { margin:0; font-size:26px; }
+  a { display:inline-block; padding:14px 28px; background:#f4b63f; color:#1b1402; border-radius:8px; font-weight:700; text-decoration:none; }
+  a:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+</style>
+</head>
+<body>
+<img src="icon-512.png" alt="">
+<h1>Choir Command Center</h1>
+<a id="open" href="https://script.google.com/a/macros/d230.org/s/AKfycbzBQPqfGAydQe9VEtFIIdsRXMZIdndItmM80HbpGXzqyvF--VhRkVPxq4FNMFR6YaqL0g/exec">Open</a>
+<script>
+  // Opened from the home screen or Dock: go straight to the app. Opened in a browser: stay, so the icon can be added.
+  var installed = /[?&]launch=1/.test(location.search) || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  var back = false;
+  try { back = sessionStorage.getItem('went') === '1'; sessionStorage.setItem('went', installed ? '1' : ''); } catch (e) {}
+  if (installed && !back) location.href = document.getElementById('open').href;
+</script>
+</body>
+</html>
