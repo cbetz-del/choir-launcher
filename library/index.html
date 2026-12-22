@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Choir Library</title>
+<meta name="theme-color" content="#17325c">
+<meta name="apple-mobile-web-app-title" content="Choir Library">
+<link rel="apple-touch-icon" href="/choir-launcher/library/icon-180.png">
+<link rel="icon" href="/choir-launcher/library/tab.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/choir-launcher/library/icon-192.png" type="image/png">
+<link rel="manifest" href="/choir-launcher/library/manifest.webmanifest">
+<style>
+  html, body { height:100%; }
+  body { margin:0; display:grid; place-content:center; justify-items:center; gap:18px; padding:24px; box-sizing:border-box; background:#17325c; color:#fff; font:17px/1.4 system-ui, Verdana, sans-serif; text-align:center; }
+  img { width:150px; height:150px; border-radius:33px; box-shadow:0 0 0 1px #ffffff40; }
+  h1 { margin:0; font-size:26px; }
+  p { margin:0; max-width:21em; }
+  a { display:inline-block; padding:14px 28px; background:#e0ae3a; color:#1b1402; border-radius:8px; font-weight:700; text-decoration:none; }
+  body:not(.stay) > * { visibility:hidden; }
+  body:not(.adding) p { display:none; }
+  a:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+</style>
+</head>
+<body>
+<noscript><style>body > * { visibility:visible !important; }</style></noscript>
+<img src="/choir-launcher/library/icon-512.png" alt="">
+<h1>Choir Library</h1>
+<p>Add this page to your home screen now. The new icon will open the library.</p>
+<a id="open" href="https://script.google.com/a/macros/d230.org/s/AKfycby7TKvHMw7C8xocyTF5ssz42WKmM-Hs6tkTrrPJthXKNovW5mhChC0I1Ga-WcM6tV1kLg/exec">Open the library</a>
+<script>
+  // Goes straight to the library. ?add stays here so the icon can be added to a device.
+  var link = document.getElementById('open');
+  if (/[?&]add\b/.test(location.search)) {
+    document.body.className = 'stay adding';
+    // Drop ?add from the address, so the saved icon goes straight to the library.
+    history.replaceState(null, '', location.pathname);
+  } else {
+    location.replace(link.href);
+    setTimeout(function () { document.body.className = 'stay'; }, 4000);
+  }
+</script>
+</body>
+</html>
