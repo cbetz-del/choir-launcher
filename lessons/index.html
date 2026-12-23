@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Choir lessons</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+:root{--navy:#12284c;--orange:#ee7623;--ink:#17233a;--soft:#56627a;--line:#ccd4e0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;min-height:48px;border:2px solid var(--navy);background:#fff;border-radius:10px;padding:8px 18px;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #c2550e;outline-offset:2px}button:disabled{cursor:default}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between}h1{margin:0;font-size:22px;line-height:1.2}header p{margin:0;color:#d5deee}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+h2{margin:0;font-size:clamp(23px,3.4vw,34px);line-height:1.15}main p{margin:0}
+#view{flex:1;display:flex;flex-direction:column;gap:14px}.pic{height:clamp(130px,34vh,320px)}.pic svg{display:block}
+.do{padding:12px 16px;border-radius:10px;background:#ffe6d3}.do b{color:#a8450a}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.list button{display:flex;align-items:center;gap:14px;min-height:68px;text-align:left;font-size:20px;line-height:1.2;border-color:#9aa9c0;overflow-wrap:anywhere}
+.list b{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--navy);color:#fff}
+.list .on{border-color:var(--navy);background:#dfe7f4;box-shadow:inset 0 0 0 2px var(--navy)}.list .yes{border-color:#1d7a45;background:#dff3e6}.list .yes b{background:#1d7a45}.list .no{border-color:#b3261e;background:#fdeaea}.list .no b{background:#b3261e}
+.say{min-height:52px;font-size:19px}.say b{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px}.go{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+.wait{margin:auto;text-align:center;display:grid;gap:10px;padding:30px 0}
+.banner input{width:7em;min-height:48px;padding:8px 12px;font:700 24px/1 inherit;letter-spacing:.15em;border:2px solid var(--navy);border-radius:10px}.banner label{flex:1 1 260px}.banner{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:12px;background:#ffe6d3;font-weight:600}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px 30px}.units h3{margin:0;font-size:19px}.units p{font-size:15px;color:var(--soft);margin-bottom:6px}
+.units button{display:block;width:100%;min-height:44px;padding:8px 4px;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;font-weight:500}.units button:hover{background:#eef2f8}
+.bad{padding:12px 16px;background:#fdeaea;border:1px solid #d99;border-radius:10px;color:#7a1616}
+@media(max-width:560px){.list{grid-template-columns:1fr}.list button{min-height:56px}main{padding:16px}}
+</style></head><body>
+<header><h1 id="title">Choir lessons</h1><p id="sub"></p></header>
+<main><div id="view"></div></main>
+<script>
+/* Music lessons: the course, the pictures and the sound. The big screen (Index.html) and the student page (helper/Learn.html) both use this file.
+   Nothing about students is in here. Clef, accidental and rest shapes are from Noto Music, Copyright 2022 The Noto Project Authors, SIL Open Font License 1.1. */
+var Lessons = (function () {
+  var GLYPHS = {"treble": "M314 -801Q300 -854 291 -906Q282 -958 282 -1012Q282 -1059 288 -1100Q295 -1142 307 -1177Q320 -1217 341 -1252Q362 -1288 386 -1311Q409 -1334 427 -1334Q451 -1334 493 -1249Q514 -1206 524 -1156Q534 -1106 534 -1049Q534 -978 515 -908Q496 -837 460 -775Q423 -713 372 -666L407 -498Q422 -500 432 -501Q442 -502 447 -502Q508 -502 556 -468Q604 -433 632 -377Q661 -321 661 -254Q661 -177 622 -116Q582 -54 503 -25Q508 -8 532 117Q538 147 541 164Q544 182 545 195Q546 208 546 225Q546 275 522 314Q497 354 456 376Q414 398 363 398Q311 398 271 378Q231 359 208 324Q185 290 185 245Q185 197 212 165Q238 133 287 133Q329 133 356 164Q382 194 382 236Q382 272 357 299Q332 326 292 326H282Q308 365 364 365Q433 365 472 320Q511 275 511 205Q511 188 507 160Q503 131 493 91Q483 51 478 25Q472 -1 470 -12Q436 -2 390 -2Q304 -2 222 -52Q142 -102 96 -184Q50 -266 50 -361Q50 -451 91 -530Q132 -609 192 -675Q253 -741 314 -801ZM341 -826Q364 -838 390 -870Q416 -903 440 -945Q464 -987 479 -1030Q494 -1072 494 -1106Q494 -1142 483 -1163Q472 -1184 445 -1184Q421 -1184 398 -1162Q376 -1140 358 -1104Q341 -1067 331 -1022Q321 -977 321 -930Q321 -898 328 -872Q334 -846 341 -826ZM495 -55Q593 -97 593 -227Q593 -270 571 -306Q549 -341 512 -362Q475 -383 429 -383ZM398 -379Q371 -373 347 -354Q323 -334 308 -306Q294 -279 294 -248Q294 -223 307 -196Q320 -170 339 -154Q352 -142 365 -136Q380 -129 380 -123Q380 -120 370 -117Q332 -126 302 -151Q271 -176 254 -212Q236 -247 236 -287Q236 -330 254 -370Q271 -410 302 -442Q334 -474 374 -490L345 -641Q229 -547 174 -456Q120 -366 120 -277Q120 -212 154 -156Q188 -100 247 -66Q306 -31 380 -31Q400 -31 420 -35Q441 -39 464 -45Z", "bass": "M50 -123Q216 -231 288 -301Q336 -348 373 -408Q410 -469 432 -536Q453 -603 453 -669Q453 -728 435 -774Q417 -819 383 -845Q349 -871 302 -871Q284 -871 264 -867Q245 -863 224 -855Q181 -839 158 -814Q135 -788 135 -765Q135 -756 143 -752Q151 -748 158 -748Q168 -748 183 -752Q190 -754 196 -755Q203 -756 210 -756Q248 -756 272 -734Q296 -711 296 -674Q296 -638 266 -612Q236 -586 195 -586Q146 -586 111 -617Q76 -648 76 -697Q76 -756 109 -802Q142 -848 198 -874Q255 -900 324 -900Q400 -900 460 -867Q520 -834 556 -776Q591 -719 591 -646Q591 -551 538 -464Q511 -419 476 -379Q442 -339 389 -298Q336 -256 256 -208Q176 -160 57 -101ZM687 -809Q710 -809 726 -793Q742 -777 742 -754Q742 -731 726 -716Q710 -700 687 -700Q664 -700 648 -716Q632 -731 632 -754Q632 -777 648 -793Q664 -809 687 -809ZM687 -589Q710 -589 726 -573Q742 -557 742 -534Q742 -511 726 -496Q710 -480 687 -480Q664 -480 648 -496Q632 -511 632 -534Q632 -557 648 -573Q664 -589 687 -589Z", "flat": "M50 -615H81V-225Q118 -262 165 -262Q197 -262 223 -240Q249 -219 249 -178Q249 -146 230 -119Q211 -92 179 -65L110 -6Q91 10 76 26Q61 41 50 55ZM81 -12Q107 -40 125 -64Q143 -87 153 -105Q164 -124 170 -140Q175 -156 175 -170Q175 -198 162 -210Q149 -223 134 -223Q118 -223 102 -212Q87 -200 81 -180Z", "sharp": "M97 -46V-189L50 -177V-277L97 -290V-486H128V-298L195 -314V-509H226V-322L275 -333V-234L226 -220V-77L275 -89V14L226 26V214H195V34L128 52V247H97V59L50 71V-32ZM195 -70V-214L128 -197V-54Z", "natural": "M226 -316V221H195V9L50 46V-486H83V-279ZM197 -84V-212L81 -183V-56Z", "rest4": "M147 -878 307 -683Q257 -624 230 -581Q203 -538 203 -494Q203 -457 227 -416Q251 -376 303 -314L287 -292Q243 -320 205 -320Q177 -320 163 -302Q149 -283 149 -257Q149 -225 162 -196Q176 -168 199 -142L186 -123Q117 -173 84 -214Q51 -255 51 -303Q51 -346 78 -366Q105 -386 143 -386Q173 -386 221 -363V-365L67 -570Q168 -659 168 -736Q168 -797 104 -878Z", "rest2": "M155 -269 251 -609Q230 -590 204 -582Q177 -574 151 -574Q108 -574 79 -597Q50 -620 50 -663Q50 -691 70 -710Q90 -730 121 -730Q150 -730 168 -712Q187 -693 187 -662Q187 -640 177 -623Q177 -617 189 -617Q244 -617 294 -703H312L191 -269Z", "rest1": "M155 -147 251 -487Q230 -468 204 -460Q177 -452 151 -452Q108 -452 79 -475Q50 -498 50 -541Q50 -569 70 -588Q89 -608 121 -608Q150 -608 168 -590Q187 -571 187 -540Q187 -518 177 -501Q177 -495 189 -495Q230 -495 267 -541L319 -731Q298 -712 272 -704Q245 -696 219 -696Q176 -696 147 -719Q118 -742 118 -785Q118 -813 138 -832Q158 -852 189 -852Q219 -852 237 -833Q255 -814 255 -784Q255 -774 252 -764Q249 -753 245 -745Q245 -739 257 -739Q312 -739 362 -825H380L191 -147Z"};
+  var NAVY = '#12284c', HOT = '#c2550e', SOFT = '#56627a';
+
+  /* ---------- The course ----------
+     A picture is { s: staff } or { s: [staves] }, { stairs }, { keys }, { road } or { words }.
+     A staff is "clef sharps meter notes...". Clefs: t treble, T tenor (treble with an 8), b bass, r rhythm only. Sharps: 2, or -2 for two flats.
+     A note is pitch and length: w h q e s, a dot makes it longer, o is a note head with no stem. C4+E4o is a chord, rq is a rest, x is rhythm only.
+     ! in front colors it, ~ after ties it to the next, =word goes under it, ^word above it. | is a barline. |: and :| are repeats.
+     marks: [first, last, words] draws a bracket over notes of the top staff. slurs: [first, last].
+     In a check the first answer is the right one; the page mixes them, the same way on every screen. */
+  var UNITS = [
+    { t: 'Reading choir music', d: 'Find your part, the clefs, and the road map', lessons: [
+      { t: 'Find your part', cards: [
+        { h: 'Four parts, one page', t: ['Staves joined by a bracket are sung at the same time.', 'Together they make a system.'], p: { s: [{ n: 'Soprano', s: 't 0 4/4 E5q D5q C5h | D5w' }, { n: 'Alto', s: 't 0 4/4 G4q G4q G4h | G4w' }, { n: 'Tenor', s: 'T 0 4/4 C5q B4q C5h | B4w' }, { n: 'Bass', s: 'b 0 4/4 C3q G3q E3h | G3w' }], alt: 'Soprano, alto, tenor and bass staves' }, do: 'Point to your line. Hold up your hand when your part is called.' },
+        { h: 'Stay on your line', t: ['At the end of a system, jump down to the same part in the next one.', 'Your part keeps its place: soprano on top, bass on the bottom.'], p: { s: [{ n: 'Soprano', s: 't 0 4/4 E5q D5q C5h | D5w' }, { n: 'Alto', hot: true, s: 't 0 4/4 G4q G4q G4h | G4w' }, { n: 'Tenor', s: 'T 0 4/4 C5q B4q C5h | B4w' }, { n: 'Bass', s: 'b 0 4/4 C3q G3q E3h | G3w' }], alt: 'The alto line in color' }, do: 'Find your part in today’s music. Trace it across two systems.' },
+        { h: 'Measures and barlines', t: ['Barlines divide music into measures.', 'Measure numbers sit at the start of each system. Use them to find your place fast.'], p: { s: 't 0 4/4 G4q^1 A4q B4q G4q | A4h^2 B4h | G4w^3' }, do: 'Race: find measure 9 in today’s music. Hand up when you have it.' }
+      ], checks: [
+        { q: 'What is a group of staves joined by a bracket?', a: ['A system', 'A measure', 'A clef', 'A barline'], y: 'All the staves in a system are sung at the same time.' },
+        { q: 'Which part is the third line down in SATB music?', a: ['Tenor', 'Alto', 'Bass', 'Soprano'], y: 'From the top: soprano, alto, tenor, bass.' },
+        { q: 'How many measures are here?', p: { s: 't 0 4/4 G4h A4h | B4w | A4h G4h | G4w' }, a: ['4', '3', '5', '8'], y: 'Three barlines and a final barline make four measures.' }
+      ], sing: { level: 1 } },
+      { t: 'The treble clef', more: 'treble', cards: [
+        { h: 'Lines: E G B D F', t: ['The treble clef is for sopranos and altos.', 'Read the lines from the bottom up.'], p: { s: 't 0 - E4o=E G4o=G B4o=B D5o=D F5o=F' }, do: 'Say the letters going up, then going down.', play: true },
+        { h: 'Spaces: F A C E', t: ['The spaces spell a word, from the bottom up.'], p: { s: 't 0 - F4o=F A4o=A C5o=C E5o=E' }, do: 'Say them up and down. Then your teacher points and you name it.', play: true },
+        { h: 'Going above and below', t: ['Short extra lines are called ledger lines.', 'Middle C sits on the first one below the staff.'], p: { s: 't 0 - !C4o=C D4o=D E4o=E F4o=F G4o=G A4o=A B4o=B C5o=C' }, do: 'Say the letters while you sing up the scale.', play: true }
+      ], checks: [
+        { q: 'What note is this?', p: { s: 't 0 - B4o' }, a: ['B', 'G', 'D', 'A'], y: 'It’s the middle line. Lines: E G B D F.' },
+        { q: 'What note is this?', p: { s: 't 0 - C5o' }, a: ['C', 'E', 'A', 'B'], y: 'It’s the third space. Spaces: F A C E.' },
+        { q: 'What word do these notes spell?', p: { s: 't 0 - D5o A4o D5o' }, a: ['DAD', 'BAG', 'FAD', 'EGG'], y: 'Fourth line D, second space A, fourth line D.' }
+      ], sing: { level: 1, key: 'C' } },
+      { t: 'The bass clef, and the tenor’s 8', more: 'bass', cards: [
+        { h: 'Lines: G B D F A', t: ['The bass clef is for basses, and for tenors when they share a staff.', 'Read the lines from the bottom up.'], p: { s: 'b 0 - G2o=G B2o=B D3o=D F3o=F A3o=A' }, do: 'Everyone: say the letters up, then down.' },
+        { h: 'Spaces: A C E G', t: ['The two dots of the clef hug the F line.'], p: { s: 'b 0 - A2o=A C3o=C E3o=E G3o=G' }, do: 'Say them up and down. Then your teacher points and you name it.' },
+        { h: 'The little 8', t: ['Tenors often read a treble clef with a small 8 under it.', 'Same letter names. The notes sound an octave lower.'], p: { s: 'T 0 - E4o=E G4o=G B4o=B D5o=D F5o=F' }, do: 'Tenors sing the first note. Altos sing the same letter an octave up.', play: true }
+      ], checks: [
+        { q: 'What note is this?', p: { s: 'b 0 - D3o' }, a: ['D', 'B', 'F', 'C'], y: 'It’s the middle line. Lines: G B D F A.' },
+        { q: 'What note is this?', p: { s: 'b 0 - G3o' }, a: ['G', 'E', 'A', 'B'], y: 'It’s the top space. Spaces: A C E G.' },
+        { q: 'What does the small 8 under a treble clef mean?', a: ['Sing it an octave lower', 'Sing it eight times', 'Eight beats in a measure', 'Skip eight measures'], y: 'It’s the tenor clef: same letters, one octave lower.' }
+      ], sing: { level: 1 } },
+      { t: 'Steps, skips and repeats', cards: [
+        { h: 'Steps', t: ['Line to the next space, or space to the next line.', 'The next letter in the alphabet, up or down.'], p: { s: 't 0 - G4o A4o B4o A4o G4o', marks: [[0, 1, 'step']] }, do: 'Trace the shape in the air while you sing it.', play: true },
+        { h: 'Skips', t: ['Line to line, or space to space.', 'A skip jumps over one letter.'], p: { s: 't 0 - G4o B4o D5o B4o G4o', marks: [[0, 1, 'skip']] }, do: 'Sing it. Listen for the note you jumped over.', play: true },
+        { h: 'Repeats', t: ['Same line or same space: sing the same pitch again.', 'Keep it from sinking. Think high.'], p: { s: 't 0 - G4o G4o A4o A4o G4o', marks: [[0, 1, 'repeat'], [2, 3, 'repeat']] }, do: 'Sing it. Did the last note match the first?', play: true }
+      ], checks: [
+        { q: 'From the first note to the second is a…', p: { s: 't 0 - F4o A4o' }, a: ['Skip up', 'Step up', 'Skip down', 'Repeat'], y: 'Space to space is a skip.' },
+        { q: 'From the first note to the second is a…', p: { s: 't 0 - B4o A4o' }, a: ['Step down', 'Skip down', 'Step up', 'Repeat'], y: 'Line to the very next space is a step.' },
+        { q: 'Which one describes this tune?', p: { s: 't 0 - G4o A4o B4o B4o G4o' }, a: ['Step, step, repeat, skip', 'Step, step, step, skip', 'Skip, step, repeat, step', 'Step, skip, repeat, skip'], y: 'Up a step, up a step, the same note, then down a skip.' }
+      ], sing: { level: 1 } },
+      { t: 'Follow the road map', cards: [
+        { h: 'Repeat signs', t: ['The dots send you back.', 'Go back to the facing sign, or to the beginning if there isn’t one.'], p: { road: [{}, { a: 1 }, { z: 1 }, {}], go: '1 2 3 2 3 4' }, do: 'Say the measure numbers in order, out loud.' },
+        { h: 'First and second endings', t: ['First time: sing ending 1 and go back.', 'Second time: skip ending 1 and sing ending 2.'], p: { road: [{ a: 1 }, {}, { e: '1.', z: 1 }, { e: '2.' }], go: '1 2 3 1 2 4' }, do: 'Say the measure numbers in order, out loud.' },
+        { h: 'D.C. al Fine', t: ['D.C. (da capo): go back to the beginning.', 'Fine (say FEE-nay): stop here the second time.'], p: { road: [{}, { t: 'Fine', fine: 1 }, {}, { t: 'D.C. al Fine' }], go: '1 2 3 4 1 2' }, do: 'Look for repeats and endings in today’s music. Circle them.' }
+      ], checks: [
+        { q: 'In what order do you sing these?', p: { road: [{}, { z: 1 }, {}] }, a: ['1 2 1 2 3', '1 2 3', '1 2 2 3', '1 2 3 1 2 3'], y: 'There’s no facing sign, so go back to the beginning.' },
+        { q: 'In what order do you sing these?', p: { road: [{ a: 1 }, { e: '1.', z: 1 }, { e: '2.' }] }, a: ['1 2 1 3', '1 2 3', '1 2 1 2 3', '1 3 1 2'], y: 'The second time, skip ending 1.' },
+        { q: 'What does D.C. tell you to do?', a: ['Go back to the beginning', 'Stop singing', 'Go to the sign', 'Slow down'], y: 'Da capo means “from the head,” the beginning.' }
+      ], sing: { level: 1, measures: 8 } }
+    ] },
+    { t: 'Rhythm', d: 'Beats, rests, eighths, dots, syncopation and sixteenths', lessons: [
+      { t: 'The steady beat', more: 'beats', cards: [
+        { h: 'Quarter, half, whole', t: ['Quarter: 1 beat. Half: 2 beats. Whole: 4 beats.'], p: { s: 'r 0 4/4 xq=1 xq=2 xq=3 xq=4 | xh=1_(2) xh=3_(4) | xw=1_(2)_(3)_(4)' }, do: 'Pat the beat. Count out loud, and keep long notes going.', play: true },
+        { h: 'What 4/4 means', t: ['Top number: how many beats are in each measure.', 'Bottom 4: the quarter note gets one beat.'], p: { s: 'r 0 4/4 xq=1 xq=2 xh=3_(4) | xh=1_(2) xq=3 xq=4', hotMeter: true }, do: 'Half the room pats the beat. Half counts the rhythm. Switch.', play: true }
+      ], checks: [
+        { q: 'How many beats does this note get in 4/4?', p: { s: 'r 0 - xh' }, a: ['2', '1', '3', '4'], y: 'An open note with a stem is a half note: 2 beats.' },
+        { q: 'What does the top number in 4/4 tell you?', a: ['Beats in each measure', 'Which note gets the beat', 'How fast to sing', 'How many measures'], y: 'Four beats in every measure.' },
+        { q: 'Which note finishes this measure?', p: { s: 'r 0 4/4 xh xq' }, a: ['Quarter note', 'Half note', 'Whole note', 'No note, it’s full'], y: '2 + 1 = 3 beats, so one more beat is needed.' }
+      ], sing: { level: 1, flat: true } },
+      { t: 'Rests and dotted halves', more: 'beats', cards: [
+        { h: 'Rests are silent beats', t: ['Count them. Don’t sing them.', 'A quarter rest is 1 beat. A half rest is 2.'], p: { s: 'r 0 4/4 xq=1 !rq=(2) xq=3 !rq=(4) | xh=1_(2) !rh=(3_4)' }, do: 'Clap the notes. Open your hands on the rests.', play: true },
+        { h: 'Hat or hole?', t: ['A half rest sits on the line like a hat: 2 beats.', 'A whole rest hangs under a line: the whole measure is silent.'], p: { s: 't 0 4/4 rh=half_rest G4h | rw=whole_rest' }, do: 'Show a hat with your hands, then a hole.' },
+        { h: 'A dot adds half', t: ['Half note: 2 beats. Half of that is 1.', 'Dotted half: 2 + 1 = 3 beats. It fills a 3/4 measure.'], p: { s: 'r 0 3/4 xh.=1_(2)_(3) | xq=1 xq=2 xq=3 | xh=1_(2) xq=3 | xh.=1_(2)_(3)' }, do: 'Count and sway in three.', play: true }
+      ], checks: [
+        { q: 'How many beats does a dotted half note get?', p: { s: 'r 0 - xh.' }, a: ['3', '2', '2½', '4'], y: '2, plus half of 2, is 3.' },
+        { q: 'On which beats do you clap?', p: { s: 'r 0 4/4 xq rq rq xq' }, a: ['1 and 4', '1 and 2', '2 and 3', '1 and 3'], y: 'Beats 2 and 3 are rests.' },
+        { q: 'How many beats are in each measure of 3/4?', a: ['3', '4', '7', '1'], y: 'The top number says how many beats.' }
+      ], sing: { level: 1, beat: 2, flat: true } },
+      { t: 'Eighth notes', more: 'beats', cards: [
+        { h: 'Two eighths make one beat', t: ['Count the second one “&”.'], p: { s: 'r 0 4/4 xq=1 xq=2 xe=3 xe=& xq=4' }, do: 'Tap your foot on the numbers. The & is when your foot is up.', play: true },
+        { h: 'Beams and flags', t: ['Two or more eighths are often joined by a beam.', 'One alone has a flag. They last the same.'], p: { s: 'r 0 2/4 xe=1 xe=& xq=2 | xe=1 re=(&) xe=2 re=(&)' }, do: 'Clap and count both measures.', play: true },
+        { h: 'Read it', t: ['Look ahead one beat while you count.'], p: { s: 'r 0 4/4 xe=1 xe=& xe=2 xe=& xq=3 xq=4 | xq=1 xe=2 xe=& xh=3_(4)' }, do: 'Count it once. Clap it once. Then clap it without counting out loud.', play: true }
+      ], checks: [
+        { q: 'How do you count this?', p: { s: 'r 0 4/4 xq xe xe xq xq' }, a: ['1 2 & 3 4', '1 & 2 3 4', '1 2 3 & 4', '1 2 3 4 &'], y: 'The eighths fall on beat 2: 2 &.' },
+        { q: 'How many eighth notes fill one 4/4 measure?', a: ['8', '4', '6', '16'], y: 'Two in each beat, four beats: 8.' },
+        { q: 'How do you count this?', p: { s: 'r 0 3/4 xe xe xq xq' }, a: ['1 & 2 3', '1 2 & 3', '1 2 3 &', '1 & 2 & 3'], y: 'The eighths fall on beat 1: 1 &.' }
+      ], sing: { level: 1, beat: 3, flat: true } },
+      { t: 'Dotted quarters and ties', more: 'beats', cards: [
+        { h: 'A tie joins two notes', t: ['Sing once and hold for both.', 'Don’t sing the second note again.'], p: { s: 'r 0 4/4 xq~=1 xe=(2) xe=& xh=3_(4)' }, do: 'Clap on the counts without parentheses.', play: true },
+        { h: 'Dotted quarter, then eighth', t: ['One and a half beats, then the “&”.', 'It sounds just like the tie.'], p: { s: 'r 0 4/4 xq.=1_(2) !xe=& xh=3_(4)' }, do: 'Say “1, hold, &, 3.” Feel beat 2 in your body before the &.', play: true },
+        { h: 'Read it', t: ['Find the dots first. Then count.'], p: { s: 'r 0 4/4 xq.=1_(2) xe=& xq=3 xq=4 | xq=1 xq=2 xq.=3_(4) xe=&' }, do: 'Half the room pats the beat. Half claps the rhythm. Switch.', play: true }
+      ], checks: [
+        { q: 'How long is a dotted quarter note?', p: { s: 'r 0 - xq.' }, a: ['1½ beats', '1 beat', '2 beats', '3 beats'], y: '1, plus half of 1, is 1½.' },
+        { q: 'When does the eighth note come in?', p: { s: 'r 0 4/4 xq. !xe xh' }, a: ['On the & of 2', 'On beat 2', 'On the & of 1', 'On beat 3'], y: 'The dotted quarter holds through beat 2.' },
+        { q: 'What do you do on the second note of a tie?', p: { s: 'r 0 4/4 xh xq~ !xq' }, a: ['Keep holding', 'Sing it again', 'Breathe', 'Stop singing'], y: 'A tie turns two notes into one longer note.' }
+      ], sing: { level: 1, beat: 4, flat: true } },
+      { t: 'Syncopation', cards: [
+        { h: 'Singing between the beats', t: ['Syncopation puts the strong note where you don’t expect it.', 'Here, the long note starts on the &.'], p: { s: 'r 0 4/4 xe=1 !xq=&_(2) xe=& xq=3 xq=4' }, do: 'Tap the beat with your foot. Say “short, LONG, short.”', play: true },
+        { h: 'Starting on the &', t: ['A rest on the beat makes you wait.', 'Breathe on the beat, and sing on the &.'], p: { s: 'r 0 4/4 !re=(1) xe=& xq=2 !re=(3) xe=& xq=4' }, do: 'Stomp on 1 and 3. Clap the notes.', play: true }
+      ], checks: [
+        { q: 'How do you count this?', p: { s: 'r 0 4/4 xe xq xe xh' }, a: ['1 & (2) & 3 (4)', '1 2 & 3 (4)', '1 & 2 & 3 (4)', '1 (2) & 3 (4)'], y: 'The quarter starts on the & of 1 and holds through beat 2.' },
+        { q: 'What do you do right on beat 1?', p: { s: 'r 0 4/4 re xe xq xh' }, a: ['Rest', 'Sing', 'Clap twice', 'Hold'], y: 'The eighth rest is on beat 1. Come in on the &.' },
+        { q: 'Which note is syncopated?', p: { s: 'r 0 4/4 xe^A xq^B xe^C xq^D xq^E' }, a: ['B', 'A', 'D', 'E'], y: 'B starts on the & and holds across beat 2.' }
+      ], sing: { level: 1, beat: 5, flat: true } },
+      { t: 'Sixteenth notes', cards: [
+        { h: 'Four in a beat', t: ['Count 1 e & a.', 'Say it evenly. Don’t rush.'], p: { s: 'r 0 4/4 xs=1 xs=e xs=& xs=a xq=2 xs=3 xs=e xs=& xs=a xq=4' }, do: 'Pat a slow beat. Whisper the counts, then clap them.', play: true },
+        { h: 'Mixed with eighths', t: ['Eighth then two sixteenths: 1 & a.', 'Two sixteenths then an eighth: 1 e &.'], p: { s: 'r 0 4/4 xe=1 xs=& xs=a xq=2 xs=3 xs=e xe=& xq=4' }, do: 'Section by section: clap the first half, then the second.', play: true },
+        { h: 'Dotted eighth and sixteenth', t: ['Hold through the “e” and the “&”. The short note is on “a”.', 'Count: 1 a.'], p: { s: 'r 0 4/4 xe.=1 xs=a xe.=2 xs=a xh=3_(4)' }, do: 'Whisper all four counts. Clap only on the number and the a.', play: true }
+      ], checks: [
+        { q: 'How do you count this?', p: { s: 'r 0 2/4 xe xs xs xq' }, a: ['1 & a 2', '1 e & 2', '1 e a 2', '1 & 2'], y: 'The eighth takes “1 e”. The sixteenths are & and a.' },
+        { q: 'How many sixteenth notes equal one quarter note?', a: ['4', '2', '8', '16'], y: '1 e & a: four in one beat.' },
+        { q: 'How do you count this?', p: { s: 'r 0 2/4 xs xs xe xq' }, a: ['1 e & 2', '1 & a 2', '1 a 2', '1 e a 2'], y: 'The sixteenths are 1 and e. The eighth starts on &.' }
+      ], sing: { level: 1, beat: 6, flat: true } }
+    ] },
+    { t: 'Scales and keys', d: 'Solfege, sharps and flats, key signatures and minor', lessons: [
+      { t: 'Do to sol', more: 'solfege', cards: [
+        { h: 'Five notes', t: ['Do is home. Everything else is measured from it.'], p: { s: 't 0 - C4o=do D4o=re E4o=mi F4o=fa G4o=sol' }, do: 'Sing up and down with hand signs.', play: true },
+        { h: 'Do can move', t: ['Do can be on any line or space.', 'If do is on a line, mi and sol are on lines too.'], p: { s: 't 1 - G4o=do A4o=re B4o=mi C5o=fa D5o=sol' }, do: 'Sing it here. It’s the same pattern with a new home.', play: true },
+        { h: 'Follow the notes', t: ['Find do. Then read by steps.'], p: { s: 't 0 4/4 C4q=do D4q=re E4q=mi D4q=re | E4q=mi F4q=fa G4h=sol | F4q=fa E4q=mi D4q=re E4q=mi | D4h=re C4h=do' }, do: 'Speak the solfege in rhythm. Then sing it.', play: true }
+      ], checks: [
+        { q: 'Do is C. What is the orange note?', p: { s: 't 0 - C4o=do !E4o' }, a: ['mi', 're', 'fa', 'sol'], y: 'Line to line is a skip: do up to mi.' },
+        { q: 'Do is G. What is the orange note?', p: { s: 't 1 - G4o=do !D5o' }, a: ['sol', 'fa', 'mi', 'la'], y: 'Count up: do re mi fa sol.' },
+        { q: 'Do is on a space. Where is mi?', a: ['The next space up', 'The next line up', 'The same space', 'Two spaces up'], y: 'Do, mi and sol are all lines or all spaces.' }
+      ], sing: { level: 1 } },
+      { t: 'Half steps, sharps and flats', cards: [
+        { h: 'Half steps and whole steps', t: ['Half step: from one key to the very next key, like E to F.', 'Whole step: two half steps, like C to D. It skips over one key.'], p: { keys: [4, 8], on: { C4: 'C', D4: 'D', E4: 'E', F4: 'F' } }, do: 'Find another half step between two white keys.' },
+        { h: 'Three signs', t: ['They change a note by a half step.', 'They last until the next barline.'], p: { words: [['sharp', 'up a half step'], ['flat', 'down a half step'], ['natural', 'cancels a sharp or flat']] }, do: 'Show it: thumb up for sharp, down for flat, flat hand for natural.' },
+        { h: 'Hear the change', t: ['G, G sharp, G natural.', 'The sign goes before the note, on the same line or space.'], p: { s: 't 0 - G4o=G !G#4o=G_sharp !Gn4o=G_natural' }, do: 'Sing it on “loo.” Make the change small.', play: true },
+        { h: 'One key, two names', t: ['The black key between F and G is F sharp and also G flat.'], p: { keys: [4, 8], on: { F4: 'F', 'F#4': 'F♯', G4: 'G' } }, do: 'Name the black key between A and B two ways.' }
+      ], checks: [
+        { q: 'What does a flat do?', a: ['Lowers a note a half step', 'Raises a note a half step', 'Lowers a note a whole step', 'Makes it softer'], y: 'Flat is down a half step.' },
+        { q: 'What is the last note?', p: { s: 't 0 4/4 F#4q G4q A4q !F4q' }, a: ['F sharp', 'F natural', 'F flat', 'G flat'], y: 'The sharp lasts for the rest of the measure.' },
+        { q: 'What is another name for F sharp?', a: ['G flat', 'F flat', 'E sharp', 'G sharp'], y: 'It’s the black key between F and G.' }
+      ], sing: { level: 1, key: 'G' } },
+      { t: 'The major scale', more: 'solfege', cards: [
+        { h: 'Eight steps, home to home', t: ['Most steps are whole steps.', 'Two are half steps: mi to fa, and ti to do.'], p: { stairs: 'major' }, do: 'Sing up slowly. Squeeze your fingers close on the half steps.', play: true },
+        { h: 'See it on the piano', t: ['When C is do, mi to fa is E to F, and ti to do is B to C.', 'Those are the white keys with no black key between them.'], p: { keys: [4, 8], on: { C4: 'do', D4: 're', E4: 'mi', F4: 'fa', G4: 'sol', A4: 'la', B4: 'ti', C5: 'do' } }, do: 'Sing mi, fa, mi. Then ti, do, ti. Keep them close.' },
+        { h: 'On the staff', t: ['Coming down, keep mi and ti high.'], p: { s: 't 0 - C4o=do D4o=re !E4o=mi !F4o=fa G4o=sol A4o=la !B4o=ti !C5o=do', marks: [[2, 3, 'half'], [6, 7, 'half']] }, do: 'Sing up and down. Is the last do the same as the first?', play: true }
+      ], checks: [
+        { q: 'Where are the half steps in a major scale?', a: ['mi–fa and ti–do', 'do–re and sol–la', 're–mi and la–ti', 'fa–sol and ti–do'], y: 'Those are the two small stairs.' },
+        { q: 'How far apart are E and F on the piano?', p: { keys: [4, 8], on: { E4: 'E', F4: 'F' } }, a: ['A half step', 'A whole step', 'A skip', 'An octave'], y: 'There’s no key between them.' },
+        { q: 'Which note comes right before high do?', a: ['ti', 'la', 'sol', 're'], y: 'Ti leans up to do.' }
+      ], sing: { level: 2 } },
+      { t: 'Find do from the key signature', more: 'key', cards: [
+        { h: 'Sharps: the last one is ti', t: ['Go up a half step from the last sharp. That’s do.', 'Here the last sharp is C sharp, so do is D.'], p: { s: 't 2 - D4o=do F4o=mi A4o=sol D5o=do', lastSig: true }, do: 'Sing ti, do. Then do, mi, sol, do.', play: true },
+        { h: 'Flats: the last one is fa', t: ['Count down from fa: fa, mi, re, do.', 'Here the last flat is E flat, so do is B flat.'], p: { s: 't -2 - !E5o=fa D5o=mi C5o=re B4o=do', lastSig: true }, do: 'Sing fa, mi, re, do.', play: true },
+        { h: 'A shortcut for flats', t: ['With two or more flats, the next-to-last flat is do.', 'No sharps or flats: C is do. One flat: F is do.'], p: { s: 't -3 - E4o=do G4o=mi B4o=sol E5o=do', nextLast: true }, do: 'Find do in today’s music. Point to it, then sing it.', play: true }
+      ], checks: [
+        { q: 'Which note is do? (major key)', p: { s: 't 1 - _w' }, a: ['G', 'F', 'D', 'C'], y: 'The last sharp, F sharp, is ti. Up a half step is G.' },
+        { q: 'Which note is do? (major key)', p: { s: 't -3 - _w' }, a: ['E flat', 'A flat', 'B flat', 'C'], y: 'The next-to-last flat is E flat.' },
+        { q: 'Which note is do? (major key)', p: { s: 't 3 - _w' }, a: ['A', 'G', 'D', 'E'], y: 'The last sharp is G sharp. That’s ti, so do is A.' }
+      ], sing: { level: 2 } },
+      { t: 'Minor starts on la', cards: [
+        { h: 'Same notes, new home', t: ['Minor uses the same key signature and the same solfege.', 'Home is la instead of do.'], p: { stairs: 'minor' }, do: 'Sing la to la, slowly. Where are the half steps?', play: true },
+        { h: 'Relatives', t: ['C major and A minor share a key signature.', 'From do, go down to la: do, ti, la.'], p: { s: 't 0 - C5o=do B4o=ti !A4o=la' }, do: 'Sing do, ti, la. Hold la until it feels like home.', play: true },
+        { h: 'Major or minor?', t: ['Look at the last note, especially in the bass.', 'Ends on do: probably major. Ends on la: probably minor.'], p: { s: 't 0 4/4 A4q=la B4q=ti C5q=do B4q=ti | C5q=do A4q=la A4h=la' }, do: 'Speak the solfege in rhythm. Then sing it.', play: true }
+      ], checks: [
+        { q: 'What is home in la-based minor?', a: ['la', 'do', 'mi', 'sol'], y: 'Major lives on do. Minor lives on la.' },
+        { q: 'C is do. What is the relative minor?', a: ['A minor', 'C minor', 'E minor', 'G minor'], y: 'Go down from do to la: C, B, A.' },
+        { q: 'One sharp, and it ends on E. What key is it?', p: { s: 't 1 4/4 E4q G4q F4q E4q | E4w' }, a: ['E minor', 'E major', 'G major', 'D major'], y: 'Do is G. The song ends on la, which is E.' }
+      ], sing: { level: 2, minor: true } },
+      { t: 'When sol becomes si', cards: [
+        { h: 'Raised to pull you home', t: ['In minor, sol is often raised a half step. We sing “si.”', 'Now it leans up to la, the way ti leans to do.'], p: { stairs: 'si' }, do: 'Sing mi, si, la. Then ti, do to compare.', play: true },
+        { h: 'How it looks', t: ['The key signature doesn’t show it.', 'Look for a sharp or natural sign on sol.'], p: { s: 't 0 - E4o=mi !G#4o=si A4o=la' }, do: 'Sing la, si, la. Keep si high.', play: true },
+        { h: 'Read it', t: ['Find si before you sing.'], p: { s: 't 0 4/4 A4q=la B4q=ti C5q=do A4q=la | !G#4h=si A4h=la' }, do: 'Speak it, then sing it.', play: true }
+      ], checks: [
+        { q: 'Which note does si pull toward?', a: ['la', 'sol', 'do', 'mi'], y: 'Si is a half step below la.' },
+        { q: 'How far is si above sol?', a: ['A half step', 'A whole step', 'A skip', 'They’re the same'], y: 'Si is sol raised a half step.' },
+        { q: 'A minor: what is the orange note?', p: { s: 't 0 - A4o=la !G#4o A4o=la' }, a: ['si', 'sol', 'ti', 'fa'], y: 'G is sol. G sharp is si.' }
+      ], sing: { level: 4, beat: 1, minor: true } }
+    ] },
+    { t: 'Intervals', d: 'Measure the distance between two notes, then sing it', lessons: [
+      { t: 'Count the distance', more: 'interval', cards: [
+        { h: 'Count both ends', t: ['An interval is the distance between two notes.', 'Count the first note, the last note, and everything between.'], p: { s: 't 0 - C4o^1 D4o^2 E4o^3 F4o^4 G4o^5' }, do: 'Count on your fingers: C to G is a 5th.' },
+        { h: 'Read the shape', t: ['Line to line, or space to space: 3rd, 5th or 7th.', 'Line to space, or space to line: 2nd, 4th, 6th or octave.'], p: { s: 't 0 - F4o A4o F4o B4o', marks: [[0, 1, '3rd'], [2, 3, '4th']] }, do: 'Hold up the number for each interval your teacher points to.' }
+      ], checks: [
+        { q: 'What interval is this?', p: { s: 't 0 - G4o B4o' }, a: ['3rd', '2nd', '4th', '5th'], y: 'G, A, B: three letters.' },
+        { q: 'What interval is this?', p: { s: 't 0 - F4o C5o' }, a: ['5th', '4th', '6th', '3rd'], y: 'F, G, A, B, C: five letters.' },
+        { q: 'What interval is this?', p: { s: 't 0 - E4o A4o' }, a: ['4th', '3rd', '5th', '2nd'], y: 'E, F, G, A: four letters.' }
+      ], sing: { level: 2, beat: 1 } },
+      { t: '2nds and 3rds', more: 'interval', cards: [
+        { h: 'Two sizes of 2nd', t: ['Major 2nd: a whole step, like do to re.', 'Minor 2nd: a half step, like mi to fa.'], p: { s: 't 0 - C4o=do D4o=re E4o=mi F4o=fa', marks: [[0, 1, 'major 2nd'], [2, 3, 'minor 2nd']] }, do: 'Sing do, re, do. Then mi, fa, mi. Which is closer?', play: true },
+        { h: 'Two sizes of 3rd', t: ['Major 3rd: two whole steps, like do to mi.', 'Minor 3rd: a whole and a half, like la to do.'], p: { s: 't 0 - C4o=do E4o=mi A4o=la C5o=do', marks: [[0, 1, 'major 3rd'], [2, 3, 'minor 3rd']] }, do: 'Sing do, re, mi, then do, mi. Sing la, ti, do, then la, do.', play: true },
+        { h: 'Fill it in, then leap', t: ['To hear a skip, think the note between.', 'Then sing it without the middle note.'], p: { s: 't 0 4/4 C4q=do D4q=re E4h=mi | C4h=do E4h=mi | E4q=mi F4q=fa G4h=sol | E4h=mi G4h=sol' }, do: 'Sing it. Think the missing note in measures 2 and 4.', play: true }
+      ], checks: [
+        { q: 'Do to mi is a…', a: ['Major 3rd', 'Minor 3rd', 'Major 2nd', 'Perfect 4th'], y: 'Two whole steps.' },
+        { q: 'Which is a minor 2nd?', a: ['ti to do', 'do to re', 're to mi', 'sol to la'], y: 'Ti to do is a half step. So is mi to fa.' },
+        { q: 'Mi to sol is a…', a: ['Minor 3rd', 'Major 3rd', 'Minor 2nd', 'Perfect 5th'], y: 'Mi to fa is a half step and fa to sol is a whole step.' }
+      ], sing: { level: 2 } },
+      { t: '4ths and 5ths', more: 'interval', cards: [
+        { h: 'Perfect 4th', t: ['Sol up to do is a perfect 4th.', 'Many songs start this way, from sol up to do.'], p: { s: 't 0 - G4o=sol C5o=do C4o=do F4o=fa', marks: [[0, 1, '4th'], [2, 3, '4th']] }, do: 'Sing sol, la, ti, do. Then leap: sol, do.', play: true },
+        { h: 'Perfect 5th', t: ['Do up to sol.', 'It’s the most open, stable leap.'], p: { s: 't 0 - C4o=do G4o=sol D4o=re A4o=la', marks: [[0, 1, '5th'], [2, 3, '5th']] }, do: 'Sing do, re, mi, fa, sol. Then leap: do, sol.', play: true },
+        { h: 'Flip it over', t: ['Do up to sol is a 5th. Sol up to do is a 4th.', 'The same two notes, turned over.'], p: { s: 't 0 4/4 C4h=do G4h=sol | G4h=sol C5h=do | C5h=do G4h=sol | C4w=do' }, do: 'Low voices hold do. High voices sing the line. Switch.', play: true }
+      ], checks: [
+        { q: 'Do up to sol is a…', a: ['5th', '4th', '6th', '3rd'], y: 'Do, re, mi, fa, sol: five.' },
+        { q: 'Sol up to do is a…', a: ['4th', '5th', '3rd', '6th'], y: 'Sol, la, ti, do: four.' },
+        { q: 'Do is C. Name this leap.', p: { s: 't 0 - G4o C5o' }, a: ['sol to do', 'do to sol', 'do to fa', 'mi to la'], y: 'G is sol and C is do.' }
+      ], sing: { level: 3, beat: 2 } },
+      { t: '6ths, 7ths and octaves', more: 'interval', cards: [
+        { h: '6ths', t: ['Do up to la, or sol up to mi, is a major 6th.', 'Mi up to do is a minor 6th.'], p: { s: 't 0 - C4o=do A4o=la E4o=mi C5o=do', marks: [[0, 1, 'major 6th'], [2, 3, 'minor 6th']] }, do: 'Hear the second note in your head before you leap.', play: true },
+        { h: 'Octaves', t: ['Same letter, same solfege, eight notes apart.', 'Keep the vowel tall so the top doesn’t pinch.'], p: { s: 't 0 - C4o=do C5o=do D4o=re D5o=re', marks: [[0, 1, 'octave'], [2, 3, 'octave']] }, do: 'Slide between them on “oo.” Then sing them cleanly.', play: true },
+        { h: '7ths', t: ['Wide and tense. They usually want to move by step.', 'Aim for the octave, then come back one step.'], p: { s: 't 0 - G4o=sol F5o=fa E5o=mi', marks: [[0, 1, 'minor 7th']] }, do: 'Think sol to high sol, then step down to fa. Sing sol, fa, mi.', play: true }
+      ], checks: [
+        { q: 'What interval is this?', p: { s: 't 0 - D4o D5o' }, a: ['Octave', '7th', '6th', '9th'], y: 'D to the next D is an octave.' },
+        { q: 'Do up to la is a…', a: ['6th', '5th', '7th', '4th'], y: 'Do, re, mi, fa, sol, la: six.' },
+        { q: 'What interval is this?', p: { s: 't 0 - G4o F5o' }, a: ['7th', '6th', 'Octave', '5th'], y: 'One less than an octave. Line to line is a 3rd, 5th or 7th.' }
+      ], sing: { level: 6, beat: 2 } },
+      { t: 'Beat the hard leap', cards: [
+        { h: 'Anchor notes', t: ['Do, mi and sol are always easy to find.', 'Hold on to the last one you sang.'], p: { stairs: 'major', on: [0, 2, 4, 7], quiet: true }, do: 'Sing do, mi, sol, do. Now sing any one your teacher shows.', play: true },
+        { h: 'Use the nearest anchor', t: ['To find la, think sol and step up.', 'To find fa, think mi and step up.'], p: { s: 't 0 - C4o=do G4o=(sol) !A4o=la C4o=do E4o=(mi) !F4o=fa' }, do: 'Sing all of it. Then only think the notes in parentheses.', play: true },
+        { h: 'Fix it in your music', t: ['1. Name both notes.', '2. Find the anchor between them.', '3. Sing it slowly, then in time.'], p: { s: 't 0 4/4 C4q=do E4q=mi !A4h=la | G4q=sol F4q=fa E4h=mi' }, do: 'Mark the hardest leap in your part. Practice it with these three steps.', play: true }
+      ], checks: [
+        { q: 'Which are the anchor notes in major?', a: ['do, mi, sol', 're, fa, la', 'do, fa, ti', 'mi, la, ti'], y: 'They’re the home chord.' },
+        { q: 'You need to leap to la. Which anchor is closest?', a: ['sol', 'mi', 'do', 'ti'], y: 'La is one step above sol.' },
+        { q: 'Which way is best to learn a hard leap?', a: ['Hear it in your head, then sing it', 'Sing it louder', 'Wait for your neighbor', 'Skip that note'], y: 'If you can hear it first, you can sing it.' }
+      ], sing: { level: 4, beat: 2 } }
+    ] },
+    { t: 'Chords', d: 'What your note does in the chord, and where chords go', lessons: [
+      { t: 'Build a chord', more: 'triad', cards: [
+        { h: 'Stack the skips', t: ['A triad is three notes: root, third and fifth.', 'All lines, or all spaces.'], p: { s: 't 0 - C4o=root E4o=third G4o=fifth C4+E4+G4o=together' }, do: 'Three groups: sing root, third, fifth. Hold them together.', play: true },
+        { h: 'The home chord', t: ['Do, mi and sol make the home chord.', 'The root gives the chord its name. This is C major.'], p: { stairs: 'major', on: [0, 2, 4], quiet: true }, do: 'Sing do, mi, sol, mi, do. Then trade parts and hold the chord.', play: true }
+      ], checks: [
+        { q: 'Which solfege makes the home chord in major?', a: ['do mi sol', 'do re mi', 're fa la', 'do fa la'], y: 'Start on do and skip up twice.' },
+        { q: 'What are the notes of a C major chord?', a: ['C E G', 'C D E', 'C F A', 'C E A'], y: 'C, skip to E, skip to G.' },
+        { q: 'Which part of the chord is the orange note?', p: { s: 't 0 - F4o !A4o C5o' }, a: ['The third', 'The root', 'The fifth', 'The octave'], y: 'F is the root, A is the third, C is the fifth.' }
+      ], sing: { level: 3, beat: 1 } },
+      { t: 'The three main chords', cards: [
+        { h: 'Do, fa and sol', t: ['Build a chord on do, on fa and on sol.', 'We number them by the scale step: I, IV and V.'], p: { s: 't 0 - C4+E4+G4o^I=do_mi_sol F4+A4+C5o^IV=fa_la_do G4+B4+D5o^V=sol_ti_re' }, do: 'Sing each chord one note at a time. Then hold it.', play: true },
+        { h: 'Every scale note fits', t: ['Together, the three chords hold every note of the scale.', 'Thousands of songs use only these.'], p: { s: 't 0 4/4 C4+E4+G4h^I F4+A4+C5h^IV | G4+B4+D5h^V C4+E4+G4h^I' }, do: 'Basses sing do, fa, sol, do. Everyone else holds up 1, 4, 5, 1.', play: true }
+      ], checks: [
+        { q: 'Which chord is fa la do?', a: ['IV', 'I', 'V', 'vi'], y: 'It’s built on fa, the fourth step.' },
+        { q: 'Which solfege makes the V chord?', a: ['sol ti re', 'do mi sol', 'fa la do', 'la do mi'], y: 'Start on sol and skip up twice.' },
+        { q: 'In C major, which note is the root of the IV chord?', a: ['F', 'D', 'G', 'E'], y: 'Count up from C: C, D, E, F.' }
+      ], sing: { level: 4, beat: 2 } },
+      { t: 'Major or minor?', cards: [
+        { h: 'The third decides', t: ['Major chord: major 3rd on the bottom.', 'Minor chord: minor 3rd on the bottom.'], p: { s: 't 0 - C4+E4+G4o=major C4+Eb4+G4o=minor' }, do: 'Hold the major chord. When your teacher points down, the thirds drop a half step.', play: true },
+        { h: 'Major and minor in the scale', t: ['Do mi sol is major. La do mi is minor.', 'Minor chords get small Roman numerals: vi.'], p: { s: 't 0 - C4+E4+G4o^I=do_mi_sol A4+C5+E5o^vi=la_do_mi' }, do: 'Sing do, mi, sol. Then la, do, mi. Which one is darker?', play: true }
+      ], checks: [
+        { q: 'Which note changes a major chord to minor?', a: ['The third, lowered', 'The root, lowered', 'The fifth, raised', 'The third, raised'], y: 'Lower the third a half step.' },
+        { q: 'Which chord is minor?', a: ['la do mi', 'do mi sol', 'fa la do', 'sol ti re'], y: 'La to do is a minor 3rd.' },
+        { q: 'What do small Roman numerals like vi mean?', a: ['A minor chord', 'A soft chord', 'A short chord', 'A high chord'], y: 'Capitals are major. Small ones are minor.' }
+      ], sing: { level: 4, beat: 1, minor: true } },
+      { t: 'Your job in the chord', more: 'triad', cards: [
+        { h: 'Who has what?', t: ['The bass often sings the root.', 'Four voices, three notes: one is doubled, usually the root.'], p: { s: [{ s: 't 0 - E4+C5o^soprano:_root=alto:_third' }, { s: 'b 0 - C3+G3o^tenor:_fifth=bass:_root' }], alt: 'A C major chord. Soprano has the root, alto the third, tenor the fifth and bass the root.' }, do: 'Sing the last chord of today’s song. Is your note the root, third or fifth?', play: true },
+        { h: 'Balance and tune', t: ['Root: strong and steady. Fifth: open and easy.', 'Third: a little softer, and listen closely. It’s the hardest to tune.'], p: { words: [['1', 'root: strong and steady'], ['3', 'third: softer, listen closely'], ['5', 'fifth: open and easy']] }, do: 'Hold the home chord on “oo.” Thirds, get softer until it rings.' }
+      ], checks: [
+        { q: 'Which part usually has the root?', a: ['Bass', 'Alto', 'Tenor', 'Soprano'], y: 'Not always, but most of the time.' },
+        { q: 'Which note of the chord should be a little softer?', a: ['The third', 'The root', 'The fifth', 'All of them'], y: 'A loud third makes the chord sound out of tune.' },
+        { q: 'You sing E in a C major chord. What do you have?', a: ['The third', 'The root', 'The fifth', 'None of them'], y: 'C E G: E is the third.' }
+      ], sing: { level: 1, parts: 4 } },
+      { t: 'Chords that want to move', cards: [
+        { h: 'V goes home to I', t: ['The V chord feels unfinished. The I chord feels like home.', 'Ending with V to I is called an authentic cadence.'], p: { s: [{ s: 't 0 4/4 G4+B4h=V !G4+C5h=I' }, { s: 'b 0 4/4 G2+D3h !C3+E3h' }] }, do: 'Hold the V chord. Wait. Then go home together.', play: true },
+        { h: 'Ti goes up, fa goes down', t: ['Ti pulls up to do.', 'When fa joins the V chord (V7), it pulls down to mi.'], p: { s: 't 0 - B4o=ti !C5o=do F4o=fa !E4o=mi', marks: [[0, 1, 'up a half step'], [2, 3, 'down a half step']] }, do: 'Two groups: sing ti and fa together, then do and mi.', play: true },
+        { h: 'Other endings', t: ['IV to I is the “Amen” ending (plagal cadence).', 'Stopping on V sounds like a question (half cadence).'], p: { s: 't 0 - F4+A4+C5o^IV E4+G4+C5o^I C4+E4+G4o^I D4+G4+B4o^V', marks: [[0, 1, 'Amen'], [2, 3, 'question?']] }, do: 'Listen to the last two chords of today’s song. Which ending is it?', play: true }
+      ], checks: [
+        { q: 'Where does ti want to go?', a: ['Up to do', 'Down to la', 'Down to sol', 'Up to re'], y: 'It’s only a half step away from home.' },
+        { q: 'Which ending feels most finished?', a: ['V to I', 'I to V', 'I to IV', 'IV to V'], y: 'V to I brings you home.' },
+        { q: 'What is the “Amen” ending?', a: ['IV to I', 'V to I', 'I to V', 'vi to V'], y: 'It’s also called a plagal cadence.' }
+      ], sing: { level: 3, parts: 4 } }
+    ] },
+    { t: 'Putting it together', d: 'Sight-read like a choir', lessons: [
+      { t: 'Before you sing', cards: [
+        { h: 'Thirty seconds, four looks', t: ['1. Key: find do. Major or minor?', '2. Beat: check the meter.', '3. Start: name your first note.', '4. Trouble: find the hardest spot.'], p: { s: 't -1 3/4 F4q A4q C5q | B4h G4q | A4q G4q E4q | F4h.' }, do: 'Do all four looks out loud for this line.', play: true },
+        { h: 'Then keep going', t: ['Keep a steady, slow beat. Look ahead.', 'If you miss a note, don’t stop. Get back on at the next do, mi or sol.'], p: { s: 't -1 3/4 F4q=do A4q=mi C5q=sol | B4h=fa G4q=re | A4q=mi G4q=re !E4q=ti | F4h.=do' }, do: 'Sing it once without stopping, no matter what.', play: true }
+      ], checks: [
+        { q: 'Which note is do here?', p: { s: 't -1 3/4 F4q A4q C5q | F4h.' }, a: ['F', 'B flat', 'C', 'A'], y: 'One flat: F is do.' },
+        { q: 'You sing a wrong note. What now?', a: ['Keep the beat and keep going', 'Stop and start over', 'Slow down', 'Go back and fix it'], y: 'The beat matters most. Jump back in at the next anchor.' },
+        { q: 'What do you check first?', a: ['The key, to find do', 'The last note', 'The words', 'How loud it is'], y: 'Every other note is measured from do.' }
+      ], sing: { level: 3 } },
+      { t: 'Loud, soft, fast, slow', cards: [
+        { h: 'How loud', t: ['Italian words, softest to loudest.', 'Mezzo means medium.'], p: { words: [['pp', 'very soft'], ['p', 'soft'], ['mp', 'medium soft'], ['mf', 'medium loud'], ['f', 'loud'], ['ff', 'very loud']] }, do: 'Count to six on one note, from pp to ff. Then come back down.' },
+        { h: 'Changing', t: ['Spread the change across the whole sign.', 'Save something for the end.'], p: { words: [['cresc', 'crescendo: get louder'], ['dim', 'decrescendo: get softer'], ['fermata', 'fermata: hold it, watch'], ['breath', 'breath mark']] }, do: 'Sing one long “ah”: four beats louder, four beats softer.' },
+        { h: 'How fast', t: ['These words are at the top of the page.', 'rit. slows down. a tempo goes back to speed.'], p: { words: [['Adagio', 'slow'], ['Andante', 'walking speed'], ['Allegro', 'fast'], ['rit.', 'slow down'], ['accel.', 'speed up'], ['a tempo', 'back to speed']] }, do: 'Find one of these words in today’s music.' }
+      ], checks: [
+        { q: 'Put these in order, softest to loudest.', a: ['p, mp, mf, f', 'mp, p, mf, f', 'f, mf, mp, p', 'p, mf, mp, f'], y: 'Soft, medium soft, medium loud, loud.' },
+        { q: 'What does this sign mean?', p: { words: [['cresc', '?']] }, a: ['Get louder', 'Get softer', 'Slow down', 'Hold it'], y: 'It opens up: crescendo.' },
+        { q: 'What does this sign mean?', p: { words: [['fermata', '?']] }, a: ['Hold, and watch the conductor', 'Sing it short', 'Repeat it', 'Take a breath'], y: 'A fermata lasts as long as the conductor says.' }
+      ], sing: { level: 4 } },
+      { t: 'Words under notes', cards: [
+        { h: 'One syllable, one note', t: ['A hyphen means the word isn’t finished.', 'Don’t breathe in the middle of a word.'], p: { s: 't 0 4/4 G4q=Sing A4q=a B4q=hap- G4q=py | A4h=mel- G4q=o- G4q=dy' }, do: 'Speak the words in rhythm. Connect the syllables.' },
+        { h: 'One syllable, many notes', t: ['A slur over different notes: one syllable, all connected.', 'Move on the vowel. Don’t add an h.'], p: { s: 't 0 4/4 C5q=Glo- B4q A4q G4q | A4h=ri- G4h=a', slurs: [[0, 3]] }, do: 'Sing it on “oh” first. Then add the word.', play: true },
+        { h: 'Tie or slur?', t: ['Tie: the same note, held longer.', 'Slur: different notes, sung smoothly.'], p: { s: 't 0 4/4 G4h~ G4h | G4h B4h', slurs: [[2, 3]], marks: [[0, 1, 'tie'], [2, 3, 'slur']] }, do: 'Find a tie and a slur in today’s music.', play: true }
+      ], checks: [
+        { q: 'Is this a tie or a slur?', p: { s: 't 0 4/4 A4h C5h', slurs: [[0, 1]] }, a: ['A slur', 'A tie', 'A fermata', 'A repeat'], y: 'The notes are different, so it’s a slur.' },
+        { q: 'What does a hyphen between syllables mean?', a: ['The word keeps going', 'Take a breath', 'Hold the note', 'Sing it short'], y: 'Connect it to the next syllable.' },
+        { q: 'Where should you not breathe?', a: ['In the middle of a word', 'At a rest', 'At a breath mark', 'After a comma'], y: 'Breathe between words, and stagger with your neighbor.' }
+      ], sing: { level: 5 } },
+      { t: 'Hold your part', cards: [
+        { h: 'Your line is a melody too', t: ['Learn your part as a tune before you stack it.', 'Find where it moves and where it stays.'], p: { s: [{ n: 'S', s: 't 0 4/4 E4q F4q G4q F4q | E4h D4h | C4w' }, { n: 'A', hot: true, s: 't 0 4/4 C4q C4q C4q D4q | C4h B3h | C4w' }], alt: 'Soprano and alto lines' }, do: 'Everyone sings the orange line. Then half add the top line.', play: true },
+        { h: 'Use the other parts', t: ['Look for your first note in another part.', 'Listen for where you match and where you clash. Clashes are supposed to be there.'], p: { s: 't 0 - C5o D5o C5+D5o=clash C5+E5o=resolved' }, do: 'Two groups: hold do and re. Lean into it. Then re moves to mi.', play: true },
+        { h: 'All together', t: ['Do the four looks. Find do. Breathe together.', 'Keep going, no matter what.'], p: { words: [['1', 'key and do'], ['2', 'beat'], ['3', 'first note'], ['4', 'hardest spot']] }, do: 'Next is a new piece in parts. Take 30 seconds.' }
+      ], checks: [
+        { q: 'You lost your first note. Where do you look?', a: ['In another part that just sang it', 'At the title', 'At the last page', 'At the tempo'], y: 'Someone often sings your note just before you do.' },
+        { q: 'Do and re together sound crunchy. What now?', p: { s: 't 0 - C5+D5o' }, a: ['Hold it, it’s written that way', 'Slide to the other part', 'Stop singing', 'Sing louder'], y: 'It’s a dissonance. It resolves when one part moves.' },
+        { q: 'What is the best first step with a new part?', a: ['Sing it alone as a melody', 'Sing it with all four parts', 'Memorize the words', 'Listen to a recording ten times'], y: 'Know your own line, then add the others.' }
+      ], sing: { level: 5, parts: 4 } }
+    ] }
+  ];
+
+  /* ---------- Reading the notes ---------- */
+  var LETTERS = 'CDEFGAB', HALF = [0, 2, 4, 5, 7, 9, 11], LONG = { w: 16, h: 8, q: 4, e: 2, s: 1, o: 4 };
+  function mod(n, m) { return ((n % m) + m) % m; }
+  function altered(sig, letter) {   // what the key signature does to a letter
+    var i = (sig > 0 ? [3, 0, 4, 1, 5, 2, 6] : [6, 2, 5, 1, 4, 0, 3]).indexOf(letter);
+    return i < Math.abs(sig) ? (sig > 0 ? 1 : -1) : 0;
+  }
+  function pitch(text, sig) {
+    var m = /^([A-G])(#|b|n)?(\d)$/.exec(text);
+    if (!m) throw new Error('Not a note: ' + text);
+    var l = LETTERS.indexOf(m[1]), alt = m[2] ? { '#': 1, b: -1, n: 0 }[m[2]] : altered(sig, l);
+    return { dia: Number(m[3]) * 7 + l, acc: m[2] || '', midi: 12 * (Number(m[3]) + 1) + HALF[l] + alt, letter: m[1], alt: alt };
+  }
+  function read(staff) {
+    var obj = typeof staff === 'string' ? { s: staff } : staff, t = obj.s.trim().split(/\s+/), out = { name: obj.n || '', hot: !!obj.hot, clef: t[0], sig: Number(t[1]), meter: t[2] === '-' ? '' : t[2], items: [], notes: [] }, tick = 0;
+    var full = out.meter ? Number(out.meter.split('/')[0]) * 4 : 0;
+    t.slice(3).forEach(function (x) {
+      if (/^[|:]+$/.test(x)) { out.items.push({ bar: x, t: tick }); return; }
+      var m = /^(!?)(r|x|_|[A-G][#bn]?\d(?:\+[A-G][#bn]?\d)*)([whqeso])(\.?)(~?)(?:\^([^=]+))?(?:=(.+))?$/.exec(x);
+      if (!m) throw new Error('Not music: ' + x);
+      var d = LONG[m[3]] * (m[4] ? 1.5 : 1), n = { t: tick, d: d, plain: m[3] === 'o', hot: !!m[1], rest: m[2] === 'r' || m[2] === '_', blank: m[2] === '_', dot: !!m[4], tie: !!m[5], over: (m[6] || '').replace(/_/g, ' '), under: (m[7] || '').replace(/_/g, ' ') };
+      if (n.rest && d === 16 && full && full < 16) n.d = full;
+      n.pitches = n.rest ? [] : m[2] === 'x' ? [{ dia: 34, acc: '', midi: 67 }] : m[2].split('+').map(function (p) { return pitch(p, out.sig); }).sort(function (a, b) { return a.dia - b.dia; });
+      if (out.clef === 'T') n.pitches.forEach(function (p) { p.midi -= 12; });
+      tick += n.d; out.items.push(n); out.notes.push(n);
+    });
+    out.end = tick;
+    return out;
+  }
+
+  /* ---------- Drawing ---------- */
+  function f(n) { return String(Math.round(n * 1000) / 1000); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function Pen() {
+    var out = [];
+    return {
+      out: out,
+      group: function (key, work) { out.push('<g data-k="' + key + '">'); work(); out.push('</g>'); },
+      line: function (x1, y1, x2, y2, t, c) { out.push('<path d="M' + f(x1) + ' ' + f(y1) + 'L' + f(x2) + ' ' + f(y2) + '" stroke="' + (c || NAVY) + '" stroke-width="' + t + '" fill="none"/>'); },
+      text: function (x, y, words, size, o) { o = o || {}; out.push('<text x="' + f(x) + '" y="' + f(y) + '" font-size="' + size + '" font-weight="' + (o.w || 700) + '" fill="' + (o.c || NAVY) + '" text-anchor="' + (o.a || 'middle') + '"' + (o.i ? ' font-style="italic" font-family="Georgia,serif"' : '') + '>' + esc(words) + '</text>'); },
+      glyph: function (name, x, y, from, c) { out.push('<path transform="translate(' + f(x - 0.2) + ' ' + f(y + from / 250) + ') scale(.004)" d="' + GLYPHS[name] + '" fill="' + (c || NAVY) + '"/>'); },
+      path: function (d, fill, stroke, t) { out.push('<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + t + '" stroke-linejoin="round" stroke-linecap="round"' : '') + '/>'); },
+      box: function (x, y, w, h, r, fill, stroke) { out.push('<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" rx="' + r + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width=".12"' : '') + '/>'); },
+      done: function (W, H, alt) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + f(W) + ' ' + f(H) + '" width="100%" height="100%" role="img" aria-label="' + esc(alt).replace(/"/g, '&quot;') + '">' + out.join('') + '</svg>'; }
+    };
+  }
+  function wide(words, size) { return String(words).length * size * 0.56; }
+
+  /** shape is the width of the space divided by its height, so short music spreads out to fill it. */
+  function draw(pic, shape) {
+    if (pic.stairs) return stairs(pic);
+    if (pic.keys) return keyboard(pic);
+    if (pic.road) return road(pic);
+    if (pic.words) return words(pic);
+    return music(pic, shape || 3);
+  }
+
+  function music(pic, shape) {
+    var pen = Pen(), staves = (Array.isArray(pic.s) ? pic.s : [pic.s]).map(read), names = Math.max.apply(null, staves.map(function (s) { return s.name ? wide(s.name, 1.5) + 0.9 : 0; }));
+    var sig = Math.max.apply(null, staves.map(function (s) { return Math.abs(s.sig); })), rhythm = staves.every(function (s) { return s.clef === 'r'; }), meter = staves.some(function (s) { return s.meter; });
+    var left = names + (rhythm ? 0.5 : 3.4 + sig * 0.95) + (meter ? 2.75 : rhythm ? 0 : 0.7), LABEL = 1.55;
+    // One column for each moment that anything starts, shared by every staff.
+    var cols = {}, bars = {};
+    staves.forEach(function (s) {
+      s.items.forEach(function (n) {
+        if (n.bar) { bars[n.t] = n.bar; return; }
+        var c = cols[n.t] = cols[n.t] || { t: n.t, pre: 0, w: 0, lead: 0 };
+        [n.under, n.over].forEach(function (z) { if (!z) return; var w = wide(z, LABEL) + 0.7; c.w = Math.max(c.w, w); if (!spread(z)) c.lead = Math.max(c.lead, (w - 1.2) / 2 - 0.2); });
+        if (n.pitches.some(function (p) { return p.acc; })) c.pre = 1.15;
+      });
+    });
+    var list = Object.keys(cols).map(Number).sort(function (a, b) { return a - b; }).map(function (t) { return cols[t]; }), end = Math.max.apply(null, staves.map(function (s) { return s.end; }));
+    list.forEach(function (c, i) { var gap = (i + 1 < list.length ? list[i + 1].t : end) - c.t; c.w = Math.max(c.w, 1.9 + Math.min(gap, 16) * 0.24 + (gap >= 4 ? 0.6 : 0)); });
+    // Room above and below each staff.
+    var room = staves.map(function (s, k) {
+      var over = s.clef === 't' || s.clef === 'T' ? 1.7 : 0.9, under = s.clef === 't' || s.clef === 'T' ? 1.6 : 0.9, lift = 0, drop = 0;
+      if (s.clef === 'r') over = under = 0.4;
+      beams(s).forEach(function (b) {
+        b.up = b.notes.reduce(function (m, n) { return m + place(s, n.pitches[0]) + place(s, n.pitches[n.pitches.length - 1]); }, 0) / b.notes.length / 2 < 4;
+        if (s.clef === 'r') b.up = true;
+        b.notes.forEach(function (n) { var hi = place(s, n.pitches[n.pitches.length - 1]), lo = place(s, n.pitches[0]); n.up = b.up; if (stemmed(n)) { if (b.up) over = Math.max(over, (hi - 8) / 2 + 3.8); else under = Math.max(under, -lo / 2 + 3.8); } });
+      });
+      s.notes.forEach(function (n) { n.pitches.forEach(function (p) { var q = place(s, p); over = Math.max(over, (q - 8) / 2 + 0.9); under = Math.max(under, -q / 2 + 0.9); }); if (n.over) lift = Math.max(lift, 2.6); if (n.under) drop = 1.95; });
+      if (s.notes.some(function (n) { return n.tie; }) ) under += 0.7;
+      if (pic.slurs && !k) { over += 1.3; under += 0.6; }
+      var marks = !k && pic.marks ? 2.7 : 0;
+      return { notes: over, words: over + lift, over: over + lift + marks, low: under, under: under + drop };
+    });
+    var tall = room.reduce(function (sum, r) { return sum + r.over + 4 + r.under; }, 0) + 0.2, need = list.reduce(function (sum, c) { return sum + c.w + c.pre; }, 0) + Object.keys(bars).length * 1.1;
+    var W = Math.max(left + need + 1.3, Math.min(tall * shape, left + need * 2.1)), grow = (W - left - 1.3 - Object.keys(bars).length * 1.1) / (need - Object.keys(bars).length * 1.1), x = left, at = {}, barAt = {};
+    list.forEach(function (c) { if (bars[c.t] !== undefined) { barAt[c.t] = x; x += 1.1; } x += c.pre; c.x = at[c.t] = x + c.lead; x += c.w * grow + c.pre * (grow - 1); });
+    barAt[end] = W - 0.3;
+    var y = 0, tops = room.map(function (r) { var top = y + r.over; y = top + 4 + r.under; return top; });
+    staves.forEach(function (s, k) {
+      var top = tops[k], ink = s.hot ? HOT : NAVY;
+      if (s.name) pen.text(names - 0.7, top + 2.5, s.name, 1.5, { a: 'end', c: ink });
+      if (s.clef === 'r') pen.line(names, top + 2, W - 0.3, top + 2, 0.1, ink); else for (var l = 0; l < 5; l++) pen.line(names, top + l, W - 0.3, top + l, 0.09, ink);
+      var x0 = names;
+      if (s.clef === 'b') pen.glyph('bass', x0 + 0.4, top, 900, ink);
+      else if (s.clef !== 'r') { pen.glyph('treble', x0 + 0.35, top + 3, 265, ink); if (s.clef === 'T') pen.text(x0 + 1.55, top + 6.3, '8', 1.6, { i: true, c: ink }); }
+      var order = s.sig > 0 ? (s.clef === 'b' ? [6, 3, 7, 4, 1, 5] : [8, 5, 9, 6, 3, 7]) : (s.clef === 'b' ? [2, 5, 1, 4, 0, 3] : [4, 7, 3, 6, 2, 5]);
+      for (var a = 0; a < Math.abs(s.sig); a++) { var hot = pic.lastSig && a === Math.abs(s.sig) - 1 || pic.nextLast && a === Math.abs(s.sig) - 2; pen.glyph(s.sig > 0 ? 'sharp' : 'flat', x0 + 3.3 + a * 0.95, top + 4 - order[a] / 2, s.sig > 0 ? 131 : 91, hot ? HOT : ink); }
+      if (s.meter) s.meter.split('/').forEach(function (d, q) { pen.text(left - 1.6, top + 1.78 + q * 2, d, 2.55, { w: 800, c: pic.hotMeter ? HOT : ink }); });
+      s.items.forEach(function (n) { if (n.bar && n.t < end && !(n.t === 0)) barline(barAt[n.t] + 0.1, top, n.bar); });
+      if (s.items[0].bar === '|:') barline(left - 0.6, top, '|:');
+      s.notes.forEach(function (n) { pen.group(n.t, function () { note(s, n, at[n.t], top, k, ink); }); });
+      s.beams.forEach(function (b) { pen.group(b.notes[b.notes.length - 1].t, function () { stems(b, s, top); }); });
+      s.notes.forEach(function (n, i) { if (n.tie && s.notes[i + 1]) curve(at[n.t], at[s.notes[i + 1].t], top + 4 - place(s, n.pitches[0]) / 2, n.up !== false || !stemmed(n)); });
+      if (!k && pic.slurs) pic.slurs.forEach(function (q) { var run = s.notes.slice(q[0], q[1] + 1), below = run.every(function (n) { return n.up; }), ys = run.map(function (n) { var y = top + 4 - place(s, n.pitches[0]) / 2; return below ? y + 0.8 : n.up && stemmed(n) ? y - 3.9 : y - 0.8; }); slur(at[run[0].t] + 0.6, at[run[run.length - 1].t] + 0.6, ys[0], ys[ys.length - 1], below ? Math.max.apply(null, ys) + 0.9 : Math.min.apply(null, ys) - 0.9); });
+      if (!k && pic.marks) pic.marks.forEach(function (q) {
+        var x1 = at[s.notes[q[0]].t] + 0.25, x2 = at[s.notes[q[1]].t] + 0.95, yy = top - room[0].words - 0.35;
+        pen.path('M' + f(x1) + ' ' + f(yy + 0.7) + 'V' + f(yy) + 'H' + f(x2) + 'V' + f(yy + 0.7), 'none', HOT, 0.14); pen.text((x1 + x2) / 2, yy - 0.45, q[2], 1.5, { c: HOT });
+      });
+    });
+    var endBar = (staves[0].items[staves[0].items.length - 1].bar) || '';
+    staves.forEach(function (s, k) {
+      if (staves.length > 1) return;
+      if (endBar === ':|') barline(W - 0.9, tops[k], ':|'); else if (s.meter) barline(W - 0.9, tops[k], '||'); else if (s.clef !== 'r') pen.line(W - 0.36, tops[k], W - 0.36, tops[k] + 4, 0.14);
+    });
+    if (staves.length > 1) {
+      var bottom = tops[tops.length - 1] + 4;
+      pen.line(names + 0.05, tops[0], names + 0.05, bottom, 0.16); pen.line(W - 0.36, tops[0], W - 0.36, bottom, 0.14);
+      if (names) pen.path('M' + f(names - 0.05) + ' ' + f(tops[0] - 0.35) + 'H' + f(names - 0.42) + 'V' + f(bottom + 0.35) + 'H' + f(names - 0.05), 'none', NAVY, 0.28);
+    }
+    return pen.done(W, y + 0.2, pic.alt || 'Music on a staff');
+
+    function place(s, p) { return s.clef === 'r' ? 4 : p.dia - (s.clef === 'b' ? 18 : 30); }
+    function spread(z) { return /^[\d&(].* \(|^\(\d \d/.test(z); }   // counts over a long note start under it
+    function stemmed(n) { return !n.rest && !n.plain && n.d < 16; }
+    function beams(s) {
+      var out = [], run = null;
+      s.items.forEach(function (n) {
+        if (n.bar || n.rest) { run = null; return; }
+        if (n.d < 4 && !n.plain && run && Math.floor(run.notes[0].t / 4) === Math.floor(n.t / 4)) run.notes.push(n);
+        else { var b = { notes: [n] }; out.push(b); run = n.d < 4 && !n.plain ? b : null; }
+      });
+      return s.beams = out;
+    }
+    function barline(x, top, kind) {
+      var a = top, b = top + 4;
+      if (kind === '|') pen.line(x, a, x, b, 0.14);
+      if (kind === '||') { pen.line(x - 0.1, a, x - 0.1, b, 0.14); pen.line(x + 0.42, a, x + 0.42, b, 0.4); }
+      if (kind === '|:' || kind === ':|') {
+        var way = kind === '|:' ? 1 : -1, mid = kind === '|:' ? x : x + 0.42;
+        pen.line(mid, a, mid, b, 0.4); pen.line(mid + way * 0.5, a, mid + way * 0.5, b, 0.14);
+        [1.5, 2.5].forEach(function (q) { pen.out.push('<circle cx="' + f(mid + way * 1) + '" cy="' + f(a + q) + '" r=".22" fill="' + HOT + '"/>'); });
+      }
+    }
+    function note(s, n, x, top, k, ink) {
+      var c = n.hot ? HOT : ink;
+      if (n.under) pen.text(spread(n.under) ? x + 0.15 : x + 0.6, top + 4 + room[k].low + 1.35, n.under, LABEL, { a: spread(n.under) ? 'start' : 'middle', c: n.hot ? HOT : NAVY });
+      if (n.over) pen.text(x + 0.6, top - room[k].notes - 0.4, n.over, LABEL, { c: n.hot ? HOT : NAVY });
+      if (n.blank) return;
+      if (n.rest) {
+        if (n.d >= 12) pen.box(x, top + 1, 1.3, 0.5, 0, c); else if (n.d === 8) pen.box(x, top + 1.5, 1.3, 0.5, 0, c);
+        else pen.glyph(n.d === 4 ? 'rest4' : n.d === 2 ? 'rest2' : 'rest1', x + 0.1, top + 2, 500, c);
+        if (n.d === 8) pen.line(x - 0.25, top + 2, x + 1.55, top + 2, 0.1, c);
+        return;
+      }
+      n.pitches.forEach(function (p, i) {
+        var q = place(s, p), yy = top + 4 - q / 2, hx = x + (i && p.dia - n.pitches[i - 1].dia === 1 ? 1.15 : 0), l;
+        pen.out.push('<circle class="halo" cx="' + f(hx + 0.6) + '" cy="' + f(yy) + '" r="1.15" fill="#ffc08f" opacity="0"/>');
+        if (p.acc) pen.glyph({ '#': 'sharp', b: 'flat', n: 'natural' }[p.acc], x - 1.1, yy, { '#': 131, b: 91, n: 132 }[p.acc], c);
+        if (s.clef !== 'r') { for (l = -2; l >= q; l -= 2) pen.line(hx - 0.4, top + 4 - l / 2, hx + 1.6, top + 4 - l / 2, 0.12, ink); for (l = 10; l <= q; l += 2) pen.line(hx - 0.4, top + 4 - l / 2, hx + 1.6, top + 4 - l / 2, 0.12, ink); }
+        var open = n.d >= 8;
+        pen.out.push('<ellipse cx="' + f(hx + 0.6) + '" cy="' + f(yy) + '" rx="' + (open ? 0.55 : 0.64) + '" ry="' + (open ? 0.35 : 0.44) + '" transform="rotate(-20 ' + f(hx + 0.6) + ' ' + f(yy) + ')" fill="' + (open ? 'none' : c) + '" stroke="' + c + '" stroke-width="' + (open ? 0.2 : 0) + '"/>');
+        if (n.dot) pen.out.push('<circle cx="' + f(hx + 1.65) + '" cy="' + f(q % 2 === 0 ? yy - 0.5 : yy) + '" r=".2" fill="' + c + '"/>');
+      });
+    }
+    function stems(b, s, top) {
+      var r = b.notes.filter(stemmed); if (!r.length) return;
+      var up = b.up, dir = up ? 1 : -1, xs = r.map(function (n) { return at[n.t] + (up ? 1.18 : 0.02); });
+      var near = r.map(function (n) { return top + 4 - place(s, n.pitches[up ? 0 : n.pitches.length - 1]) / 2; }), far = r.map(function (n) { return top + 4 - place(s, n.pitches[up ? n.pitches.length - 1 : 0]) / 2; }), ends;
+      if (r.length === 1) ends = [far[0] - 3.4 * dir];
+      else {
+        var slope = Math.max(-0.2, Math.min(0.2, (far[far.length - 1] - far[0]) / (xs[xs.length - 1] - xs[0]) * 0.5)), base = far.map(function (q, i) { return q - 3 * dir - slope * (xs[i] - xs[0]); }), b0 = up ? Math.min.apply(null, base) : Math.max.apply(null, base);
+        ends = xs.map(function (x) { return b0 + slope * (x - xs[0]); });
+      }
+      r.forEach(function (n, i) { pen.line(xs[i], near[i] - 0.12 * dir, xs[i], ends[i], 0.13, n.hot ? HOT : NAVY); });
+      if (r.length > 1) {
+        slab(0, r.length - 1, 0);
+        for (var i = 0; i < r.length; i++) if (r[i].d === 1) { if (i + 1 < r.length && r[i + 1].d === 1) slab(i, i + 1, 0.75 * dir); else if (!(i && r[i - 1].d === 1)) half(i, i ? -1 : 1, 0.75 * dir); }
+      } else if (r[0].d < 4) for (var g = 0; g < (r[0].d < 2 ? 2 : 1); g++) {
+        var y = ends[0] + g * 0.85 * dir;
+        pen.path('M' + f(xs[0]) + ' ' + f(y) + 'c.1 ' + f(0.9 * dir) + ' 1.3 ' + f(1.1 * dir) + ' .85 ' + f(2.5 * dir) + 'c.1 ' + f(-1.1 * dir) + ' -.5 ' + f(-1.4 * dir) + ' -.85 ' + f(-1.5 * dir) + 'z', r[0].hot ? HOT : NAVY);
+      }
+      function slab(i, j, off) { quad(xs[i] - 0.065, ends[i] + off, xs[j] + 0.065, ends[j] + off); }
+      function half(i, way, off) { var j = i + way, k = (ends[j] - ends[i]) / (xs[j] - xs[i]), x2 = xs[i] + way, y2 = ends[i] + k * way + off; quad(xs[i], ends[i] + off, x2, y2); }
+      function quad(x1, y1, x2, y2) { var t = 0.5 * dir; pen.path('M' + f(x1) + ' ' + f(y1) + 'L' + f(x2) + ' ' + f(y2) + 'V' + f(y2 + t) + 'L' + f(x1) + ' ' + f(y1 + t) + 'z', NAVY); }
+    }
+    function curve(x1, x2, y, below) { var d = below ? 1 : -1; slur(x1 + 0.9, x2 + 0.3, y + 0.6 * d, y + 0.6 * d, y + 1.7 * d); }
+    function slur(x1, x2, y1, y2, deep) { var a = x1 + (x2 - x1) * 0.25, b = x1 + (x2 - x1) * 0.75, way = deep > y1 ? 0.3 : -0.3; pen.path('M' + f(x1) + ' ' + f(y1) + 'C' + f(a) + ' ' + f(deep) + ' ' + f(b) + ' ' + f(deep) + ' ' + f(x2) + ' ' + f(y2) + 'C' + f(b) + ' ' + f(deep + way) + ' ' + f(a) + ' ' + f(deep + way) + ' ' + f(x1) + ' ' + f(y1) + 'z', HOT); }
+  }
+
+  /** The scale as a staircase: a whole step is twice as tall as a half step. on: which steps to color. */
+  function stairs(pic) {
+    var pen = Pen(), minor = pic.stairs === 'minor' || pic.stairs === 'si', names = minor ? ['la', 'ti', 'do', 're', 'mi', 'fa', pic.stairs === 'si' ? 'si' : 'sol', 'la'] : ['do', 're', 'mi', 'fa', 'sol', 'la', 'ti', 'do'];
+    var up = minor ? [0, 2, 3, 5, 7, 8, pic.stairs === 'si' ? 11 : 10, 12] : [0, 2, 4, 5, 7, 9, 11, 12], wideOne = 4.6, H = 12 * 0.95 + 4.2, count = pic.upTo || 8;
+    if (count < 8) H = up[count - 1] * 0.95 + 4.2;
+    names.slice(0, count).forEach(function (n, i) {
+      var x = i * wideOne, y = H - 2.6 - up[i] * 0.95, on = !pic.on || pic.on.indexOf(i) >= 0;
+      pen.group(i, function () { pen.box(x + 0.08, y, wideOne - 0.16, H - y - 0.2, 0.3, on ? NAVY : '#dfe5ee'); pen.out.push('<rect class="halo" x="' + f(x + 0.08) + '" y="' + f(y) + '" width="' + f(wideOne - 0.16) + '" height="' + f(H - y - 0.2) + '" rx=".3" fill="' + HOT + '" opacity="0"/>'); });
+      pen.text(x + wideOne / 2, y + 1.7, n, 1.75, { c: on ? '#fff' : SOFT, w: 800 });
+      if (i && !pic.quiet) { var h = up[i] - up[i - 1], small = h === 1; pen.text(x - 0.1, y - 0.5, h === 1 ? 'half' : h === 2 ? 'whole' : '1½', small || h === 3 ? 1.35 : 1.1, { c: small || h === 3 ? HOT : SOFT, w: small || h === 3 ? 800 : 500, a: 'middle' }); }
+    });
+    return pen.done(count * wideOne, H, 'The scale as stairs: ' + names.slice(0, count).join(', '));
+  }
+
+  /** keys: [first C, how many white keys]. on: { 'C4': 'word' }. */
+  function keyboard(pic) {
+    var pen = Pen(), first = Number(pic.keys[0]), n = pic.keys[1], on = pic.on || {}, black = { 0: 'C#', 1: 'D#', 3: 'F#', 4: 'G#', 5: 'A#' }, i;
+    for (i = 0; i < n; i++) { var w = LETTERS[i % 7] + (first + Math.floor(i / 7)), word = on[w]; pen.box(i * 2.4 + 0.06, 0.1, 2.28, 9.4, 0.25, word ? '#ffd9bd' : '#fff', NAVY); if (word) pen.text(i * 2.4 + 1.2, 8.7, word, word.length > 3 ? 0.95 : 1.2, { c: NAVY, w: 800 }); }
+    for (i = 0; i < n - 1; i++) { var b = black[i % 7]; if (!b) continue; var name = b + (first + Math.floor(i / 7)), hot = on[name]; pen.box(i * 2.4 + 1.65, 0.1, 1.5, 5.7, 0.2, hot ? HOT : NAVY); if (hot) pen.text(i * 2.4 + 2.4, 5.1, hot, 1, { c: '#fff', w: 800 }); }
+    return pen.done(n * 2.4, 9.7, 'Piano keys');
+  }
+
+  /** Measures in a row, with repeat signs, endings and directions. go: the order they are sung in. */
+  function road(pic) {
+    var pen = Pen(), x = 0.4, top = 3.2, wideOne = 6.6, W = pic.road.length * wideOne + 0.8;
+    pic.road.forEach(function (c, i) {
+      for (var l = 0; l < 5; l++) pen.line(x, top + l, x + wideOne, top + l, 0.09);
+      pen.box(x + wideOne / 2 - 1.2, top + 0.75, 2.4, 2.5, 0.5, '#fff'); pen.text(x + wideOne / 2, top + 2.95, String(i + 1), 2.6, { w: 800 });
+      if (!i) pen.line(x, top, x, top + 4, 0.14);
+      if (c.a) { pen.line(x + 0.2, top, x + 0.2, top + 4, 0.42); pen.line(x + 0.7, top, x + 0.7, top + 4, 0.14); dots(x + 1.2); }
+      if (c.z) { pen.line(x + wideOne - 0.2, top, x + wideOne - 0.2, top + 4, 0.42); pen.line(x + wideOne - 0.7, top, x + wideOne - 0.7, top + 4, 0.14); dots(x + wideOne - 1.2); }
+      else if (i === pic.road.length - 1 || c.fine) { pen.line(x + wideOne - 0.7, top, x + wideOne - 0.7, top + 4, 0.14); pen.line(x + wideOne - 0.2, top, x + wideOne - 0.2, top + 4, 0.42); }
+      else pen.line(x + wideOne, top, x + wideOne, top + 4, 0.14);
+      if (c.e) { pen.path('M' + f(x + 0.25) + ' ' + f(top - 0.5) + 'V' + f(top - 2.3) + 'H' + f(x + wideOne - 0.35) + (c.z ? 'V' + f(top - 0.5) : ''), 'none', NAVY, 0.13); pen.text(x + 0.65, top - 0.75, c.e, 1.4, { a: 'start' }); }
+      if (c.t) pen.text(x + wideOne - 0.2, top - 0.8, c.t, 1.55, { a: 'end', i: true, c: HOT });
+      x += wideOne;
+    });
+    if (pic.go) pen.text(W / 2, top + 6.9, 'Sing ' + pic.go, 1.7, { c: HOT });
+    return pen.done(W, top + (pic.go ? 7.7 : 4.5), 'Measures 1 to ' + pic.road.length + (pic.go ? ', sung ' + pic.go : ''));
+    function dots(at) { [1.5, 2.5].forEach(function (q) { pen.out.push('<circle cx="' + f(at) + '" cy="' + f(top + q) + '" r=".24" fill="' + HOT + '"/>'); }); }
+  }
+
+  /** Signs and what they mean, two or three across. A sign is letters, or one of the drawn ones below. */
+  function words(pic) {
+    var pen = Pen(), n = pic.words.length, across = n < 4 ? n : n === 4 ? 2 : 3, cell = 15, lines = pic.words.map(function (w) { return w[1].length > 16 ? halves(w[1]) : [w[1]]; }), two = lines.some(function (l) { return l.length > 1; }), tall = two ? 7.8 : 6.4, rows = Math.ceil(n / across);
+    pic.words.forEach(function (w, i) {
+      var x = (i % across) * cell, y = Math.floor(i / across) * tall, mid = x + cell / 2;
+      pen.box(x + 0.25, y + 0.25, cell - 0.5, tall - 0.5, 0.5, '#f1f4f9');
+      if (!sign(w[0], mid, y + 2.2)) pen.text(mid, y + 3.1, w[0], w[0].length > 7 ? 2 : 2.8, { i: true });
+      lines[i].forEach(function (z, k) { pen.text(mid, y + (two && lines[i].length < 2 ? 5.9 : 5.1) + k * 1.6, z, 1.4, { w: 600 }); });
+    });
+    return pen.done(across * cell, rows * tall, pic.words.map(function (w) { return w.join(': '); }).join('; '));
+    function halves(z) { var w = z.split(' '), best = 1; w.forEach(function (q, k) { if (k && Math.abs(w.slice(0, k).join(' ').length - z.length / 2) < Math.abs(w.slice(0, best).join(' ').length - z.length / 2)) best = k; }); return [w.slice(0, best).join(' '), w.slice(best).join(' ')]; }
+    function sign(s, x, y) {
+      if (s === 'cresc') pen.path('M' + f(x + 3.2) + ' ' + f(y - 0.9) + 'L' + f(x - 3.2) + ' ' + f(y) + 'L' + f(x + 3.2) + ' ' + f(y + 0.9), 'none', NAVY, 0.18);
+      else if (s === 'dim') pen.path('M' + f(x - 3.2) + ' ' + f(y - 0.9) + 'L' + f(x + 3.2) + ' ' + f(y) + 'L' + f(x - 3.2) + ' ' + f(y + 0.9), 'none', NAVY, 0.18);
+      else if (s === 'fermata') { pen.path('M' + f(x - 1.5) + ' ' + f(y + 0.8) + 'a1.5 1.7 0 0 1 3 0', 'none', NAVY, 0.26); pen.out.push('<circle cx="' + f(x) + '" cy="' + f(y + 0.55) + '" r=".28" fill="' + NAVY + '"/>'); }
+      else if (s === 'breath') pen.text(x, y + 1.3, '’', 4.4, { i: true });
+      else return ['sharp', 'flat', 'natural'].indexOf(s) >= 0 && (pen.out.push('<path transform="translate(' + f(x - 1.1) + ' ' + f(y - 0.1 + (s === 'flat' ? 1.5 : 0.6)) + ') scale(.0062)" d="' + GLYPHS[s] + '" fill="' + NAVY + '"/>'), true);
+      return true;
+    }
+  }
+
+  /* ---------- Sound ---------- */
+  /** What a picture sounds like: [[start in beats, beats, midi, which part of the picture]...]. Rhythm-only notes all share one pitch. */
+  function tune(pic) {
+    var out = [];
+    if (pic.stairs) { var up = pic.stairs === 'major' ? [0, 2, 4, 5, 7, 9, 11, 12] : [0, 2, 3, 5, 7, 8, pic.stairs === 'si' ? 11 : 10, 12], base = pic.stairs === 'major' ? 60 : 57; (pic.on || up.map(function (x, i) { return i; }).slice(0, pic.upTo || 8)).forEach(function (i, k) { out.push([k, 1, base + up[i], i]); }); return out; }
+    if (!pic.s) return out;
+    (Array.isArray(pic.s) ? pic.s : [pic.s]).map(read).forEach(function (s) {
+      s.notes.forEach(function (n, i) {
+        if (n.rest || (i && s.notes[i - 1].tie)) return;
+        var d = n.d; for (var k = i; s.notes[k].tie && s.notes[k + 1]; k++) d += s.notes[k + 1].d;
+        n.pitches.forEach(function (p) { out.push([n.t / 4, d / 4, p.midi, n.t]); });
+      });
+    });
+    return out;
+  }
+
+  /** Brings the notes in one at a time, left to right. */
+  function build(where) {
+    if (!window.matchMedia || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var groups = Array.prototype.slice.call(where.querySelectorAll('[data-k]')), keys = [];
+    groups.forEach(function (g) { var k = Number(g.getAttribute('data-k')); if (keys.indexOf(k) < 0) keys.push(k); });
+    keys.sort(function (a, b) { return a - b; });
+    var gap = Math.min(260, 2200 / Math.max(1, keys.length));
+    groups.forEach(function (g) { if (g.animate) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 150 + keys.indexOf(Number(g.getAttribute('data-k'))) * gap, fill: 'backwards' }); });
+  }
+
+  /** Plays a picture and lights each note in where as it sounds. Returns a function that stops it. */
+  function play(pic, done, where) {
+    var Audio = window.AudioContext || window.webkitAudioContext, notes = tune(pic), over = false, timer;
+    if (!Audio || !notes.length) { if (done) done(); return function () {}; }
+    var a = new Audio(), loud = a.createGain(), beat = 60 / 84, start = a.currentTime + 0.12, same = {}, last = 0, lights = [];
+    a.resume(); loud.gain.value = 0.8; loud.connect(a.destination);
+    notes.forEach(function (n) { same[n[0]] = (same[n[0]] || 0) + 1; });
+    notes.forEach(function (n) {
+      var o = a.createOscillator(), g = a.createGain(), at = start + n[0] * beat, long = n[1] * beat, level = 0.8 / (same[n[0]] + 0.8);
+      last = Math.max(last, n[0] + n[1]); o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n[2] - 69) / 12);
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(level, at + 0.02); g.gain.exponentialRampToValueAtTime(level * 0.5, at + long * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, at + long * 0.94);
+      o.connect(g); g.connect(loud); o.start(at); o.stop(at + long);
+      if (where) { lights.push(setTimeout(function () { lit(n[3], 1); }, (at - a.currentTime) * 1000)); lights.push(setTimeout(function () { lit(n[3], 0); }, (at + long * 0.96 - a.currentTime) * 1000)); }
+    });
+    timer = setTimeout(stop, (last * beat + 0.4) * 1000);
+    function lit(key, on) { Array.prototype.forEach.call(where.querySelectorAll('[data-k="' + key + '"] .halo'), function (h) { h.setAttribute('opacity', on); }); }
+    function stop() { if (over) return; over = true; clearTimeout(timer); lights.forEach(clearTimeout); if (where) Array.prototype.forEach.call(where.querySelectorAll('.halo'), function (h) { h.setAttribute('opacity', 0); }); a.close().catch(function () {}); if (done) done(); }
+    return stop;
+  }
+
+  /* ---------- Checks ---------- */
+  // Choices are marked with shapes, because so many answers are themselves letters or numbers.
+  var SHAPES = ['★', '●', '■', '▲'], SHAPE_WORDS = ['star', 'circle', 'square', 'triangle'];
+  /** The four choices, mixed the same way on every screen. Returns { list, right }. */
+  function mixed(check, seed) {
+    var order = check.a.map(function (x, i) { return i; }), h = 7;
+    String(seed).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 100003; });
+    for (var i = order.length - 1; i > 0; i--) { h = (h * 137 + 41) % 100003; var j = h % (i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
+    return { list: order.map(function (k) { return check.a[k]; }), right: order.indexOf(0) };
+  }
+
+  function any(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function choose(right, pool) { var out = [right]; pool = pool.filter(function (x) { return x !== right; }); while (out.length < 4 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); return out; }
+  var DO_KEYS = [['C', 0], ['G', 1], ['D', 2], ['A', 3], ['E', 4], ['F', -1], ['B♭', -2], ['E♭', -3], ['A♭', -4]], SOLFEGE = ['do', 're', 'mi', 'fa', 'sol', 'la', 'ti'];
+  /** Endless practice for some lessons: a new check each time. */
+  var MORE = {
+    treble: function () { var d = 30 + Math.floor(Math.random() * 9); return name(d, 't'); },
+    bass: function () { var d = 18 + Math.floor(Math.random() * 9); return name(d, 'b'); },
+    beats: function () { var x = any([['w', '4'], ['h', '2'], ['h.', '3'], ['q', '1'], ['e', '½'], ['q.', '1½']]); return { q: 'How many beats in 4/4?', p: { s: 'r 0 - x' + x[0] }, a: choose(x[1], ['4', '3', '2', '1', '½', '1½']), y: 'It lasts ' + x[1] + (x[1] === '1' || x[1] === '½' ? ' beat.' : ' beats.') }; },
+    key: function () { var k = any(DO_KEYS); return { q: 'Which note is do? (major key)', p: { s: 't ' + k[1] + ' - _w', lastSig: true }, a: choose(k[0], DO_KEYS.map(function (x) { return x[0]; })), y: k[1] > 0 ? 'The last sharp is ti, so do is a half step up: ' + k[0] + '.' : k[1] < 0 ? 'The last flat is fa. Count down to do: ' + k[0] + '.' : 'No sharps or flats: do is C.' }; },
+    solfege: function () { var k = any(DO_KEYS.slice(0, 3).concat(DO_KEYS.slice(5, 7))), home = { C: 28, G: 32, D: 29, F: 31, 'B♭': 27 }[k[0]], step = Math.floor(Math.random() * 7); return { q: 'Do is ' + k[0] + '. What is the solfege for the orange note?', p: { s: 't ' + k[1] + ' - ' + at(home) + 'o=do !' + at(home + step) + 'o' }, a: choose(SOLFEGE[step], SOLFEGE), y: 'Count up from do: ' + SOLFEGE.slice(0, step + 1).join(', ') + '.' }; },
+    interval: function () { var a = 30 + Math.floor(Math.random() * 5), n = 1 + Math.floor(Math.random() * 7), words = ['', '2nd', '3rd', '4th', '5th', '6th', '7th', 'octave']; if (a + n > 40) a = 40 - n; return { q: 'What interval is this?', p: { s: 't 0 - ' + at(a) + 'o ' + at(a + n) + 'o' }, a: choose(words[n], words.slice(1)), y: 'Count both notes and everything between: ' + (n + 1) + '. That’s ' + (n === 7 ? 'an octave.' : 'a ' + words[n] + '.') }; },
+    triad: function () { var r = any([28, 31, 32]), third = any([0, 1, 2]), words = ['the root', 'the third', 'the fifth']; return { q: 'Which part of the chord is orange?', p: { s: 't 0 - ' + [0, 1, 2].map(function (i) { return (i === third ? '!' : '') + at(r + i * 2) + 'o'; }).join(' ') + ' ' + [0, 2, 4].map(function (i) { return at(r + i); }).join('+') + 'o' }, a: choose(words[third], words), y: 'From the bottom up: root, third, fifth.' }; }
+  };
+  function at(dia) { return LETTERS[mod(dia, 7)] + Math.floor(dia / 7); }
+  function name(d, clef) { var l = LETTERS[mod(d, 7)]; return { q: 'What note is this?', p: { s: clef + ' 0 - ' + at(d) + 'o' }, a: choose(l, LETTERS.split('')), y: 'It’s ' + l + '. ' + ((d - (clef === 't' ? 30 : 18)) % 2 ? 'Spaces go ' + (clef === 't' ? 'F A C E' : 'A C E G') : 'Lines go ' + (clef === 't' ? 'E G B D F' : 'G B D F A')) + ', from the bottom.' }; }
+
+  var all = [];
+  UNITS.forEach(function (u, i) { u.n = i + 1; u.lessons.forEach(function (l, k) { l.id = (i + 1) + '.' + (k + 1); l.unit = u; all.push(l); }); });
+  return { shapes: SHAPES, shapeWords: SHAPE_WORDS, units: UNITS, all: all, find: function (id) { return all.filter(function (l) { return l.id === id; })[0] || null; }, draw: draw, tune: tune, build: build, play: play, mixed: mixed, more: function (kind) { return MORE[kind] ? MORE[kind]() : null; }, read: read };
+})();
+</script>
+<script>
+/* The live part of a lesson: the big screen and the student Chromebooks meet in a Firebase Realtime Database.
+   Nothing about students goes there: no names, emails or student numbers. A student is a random ID that Firebase makes up.
+   The big screen makes a four-number code. Only the browser that made a code can move that lesson or read its answers.
+   The rules that enforce this are in firebase/database.rules.json. */
+var LessonLive = (function () {
+  // From Firebase > Project settings > Your apps. These are public labels, not passwords; the database rules do the protecting.
+  var CONFIG = { apiKey: 'AIzaSyDuUPvXz9ChMB1hM6Fj806nvteslSyJBGc', authDomain: 'stagg-choir-lessons.firebaseapp.com', databaseURL: 'https://stagg-choir-lessons-default-rtdb.firebaseio.com', projectId: 'stagg-choir-lessons', appId: '1:233906627100:web:6838b5683ac393a59475d9' };
+  // Where the student page is, once it is published.
+  var SITE = 'https://cbetz-del.github.io/choir-launcher/lessons/';
+  var SDK = 'https://www.gstatic.com/firebasejs/12.19.0/', link = null;
+
+  function ready() { return !!(window.lessonBackend || (CONFIG.apiKey && CONFIG.databaseURL)); }
+  /** Signs in without a name and opens the database, once. Tests swap in their own with window.lessonBackend. */
+  function connect() {
+    if (link) return link;
+    link = window.lessonBackend ? window.lessonBackend() : !ready() ? Promise.reject(new Error('Firebase isn’t set up yet.')) : Promise.all(['app', 'auth', 'database'].map(function (n) { return import(SDK + 'firebase-' + n + '.js'); })).then(function (m) {
+      var app = m[0].initializeApp(CONFIG), d = m[2];
+      return m[1].signInAnonymously(m[1].getAuth(app)).then(function (who) {
+        var db = d.getDatabase(app), at = function (p) { return d.ref(db, p); };
+        return { uid: who.user.uid, now: d.serverTimestamp, get: function (p) { return d.get(at(p)).then(function (s) { return s.val(); }); }, set: function (p, v) { return d.set(at(p), v); }, update: function (p, v) { return d.update(at(p), v); },
+          on: function (p, yes, no) { return d.onValue(at(p), function (s) { yes(s.val()); }, no || function () {}); }, rest: function () { d.goOffline(db); }, wake: function () { d.goOnline(db); } };
+      });
+    });
+    link.catch(function () { link = null; });   // so trying again can work
+    return soon(link);
+  }
+  // Firebase waits quietly when there is no internet. This says so after a while.
+  function soon(p) { return Promise.race([p, new Promise(function (yes, no) { setTimeout(function () { no(new Error('No answer from Firebase. Check the internet connection.')); }, 12000); })]); }
+
+  /** The big screen. changed({ joined, counts }) runs whenever a student joins or answers. Gives { code, tell(question, showing), end() }. */
+  function host(group, lesson, changed) {
+    return connect().then(function (db) {
+      db.wake();
+      var sid = 's' + Math.random().toString(36).slice(2, 12), tries = 0, off = [], joined = 0, counts = {};
+      return (function claim() {
+        var code = String(1000 + Math.floor(Math.random() * 9000));
+        return soon(db.set('live/' + code, { owner: db.uid, sid: sid, group: group, lesson: lesson, q: -1, show: false, t: db.now() })).then(function () { return code; }, function (e) {
+          if (++tries < 6 && /permission/i.test(e.message || e.code || '')) return claim();   // someone else has that code
+          throw e;
+        });
+      })().then(function (code) {
+        var over = false, say = function () { if (!over) changed({ joined: joined, counts: counts }); };
+        off.push(db.on('in/' + code + '/' + sid, function (v) { joined = Object.keys(v || {}).length; say(); }));
+        off.push(db.on('answers/' + code + '/' + sid, function (v) {
+          counts = {};
+          Object.keys(v || {}).forEach(function (k) { var c = counts[k.slice(1)] = [0, 0, 0, 0]; Object.keys(v[k]).forEach(function (who) { c[v[k][who]]++; }); });
+          say();
+        }));
+        return { code: code, tell: function (q, show) { return db.update('live/' + code, { q: q, show: show, t: db.now() }); },
+          end: function () {
+            if (over) return Promise.resolve(); over = true; off.forEach(function (f) { f(); });
+            // Answers go first: afterwards nobody owns the code.
+            return Promise.all([db.set('answers/' + code, null), db.set('in/' + code, null)]).then(function () { return db.set('live/' + code, null); }).then(function () {}, function () {});
+          } };
+      });
+    });
+  }
+
+  /** A student. changed(state) runs with { sid, group, lesson, q, show }, or null when the lesson is over. Gives { answer(question, choice), leave() }. */
+  function join(code, changed) {
+    if (!/^[0-9]{4}$/.test(code)) return Promise.reject(new Error('The code is four numbers.'));
+    return connect().then(function (db) {
+      db.wake();
+      return soon(db.get('live/' + code)).then(function (first) {
+        if (!first) { db.rest(); throw new Error('No lesson has that code. Check the big screen.'); }
+        var sid = first.sid, stop, gone = false;
+        db.set('in/' + code + '/' + sid + '/' + db.uid, true).catch(function () {});
+        stop = db.on('live/' + code, function (v) { if (gone) return; if (v && v.sid === sid) changed(v); else { leave(); changed(null); } }, function () { if (!gone) { leave(); changed(null); } });
+        function leave() { gone = true; if (stop) stop(); db.rest(); }   // free the connection: the free plan allows 100 at a time
+        return { answer: function (q, i) { return db.set('answers/' + code + '/' + sid + '/q' + q + '/' + db.uid, i); }, leave: leave };
+      });
+    });
+  }
+  return { ready: ready, site: function () { return window.lessonSite || SITE; }, host: host, join: join };
+})();
+</script>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, view = $('view');
+  var live = null, room = null, mine = {}, sentTo = {}, solo = null, quiet = null, typed = '', note = '', busy = false;
+  function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; }
+  function hush() { if (quiet) { var q = quiet; quiet = null; q(); } }
+
+  /* Following Mr. Betz's screen */
+  function join(code) {
+    typed = code; note = ''; busy = true; draw();
+    LessonLive.join(code, function (now) {
+      if (!now) { room = null; live = null; busy = false; note = 'That lesson is over.'; typed = ''; draw(); return; }
+      if (!live) { mine = {}; sentTo = {}; solo = null; }
+      var was = JSON.stringify([live && live.q, live && live.show]); live = now; busy = false;
+      if (was !== JSON.stringify([now.q, now.show]) || !room) draw();
+    }).then(function (r) { room = r; }, function (e) { busy = false; note = e.message; draw(); });
+  }
+  function answer(q, i) {
+    if (!room || live.show || live.q !== q) return;
+    mine[q] = i; draw();
+    room.answer(q, i).then(function () { sentTo[q] = i; if (live && live.q === q) draw(); }, function () { if (live && mine[q] === i && sentTo[q] !== i) { mine[q] = sentTo[q]; draw(); } });   // too late: the answer was already showing
+  }
+
+  /* Drawing */
+  function draw() {
+    var f = document.activeElement && document.activeElement.getAttribute('data-f');
+    hush(); view.replaceChildren(); $('sub').textContent = '';
+    if (live) drawLive(); else if (solo) drawSolo(); else home();
+    if (f) { var x = view.querySelector('[data-f="' + f + '"]'); if (x) x.focus({ preventScroll: true }); }
+  }
+  function picture(p) { var d = make('div', 'pic'); view.appendChild(d); d.innerHTML = Lessons.draw(p, Math.max(1.4, d.clientWidth / d.clientHeight)); }
+  function choices(list, look, tap, still) {
+    var g = make('div', 'list');
+    list.forEach(function (words, i) { var b = make('button', look(i)); b.appendChild(make('b', '', look(i) === 'yes' ? '✓' : look(i) === 'no' ? '✗' : Lessons.shapes[i])); b.appendChild(make('span', '', words)); b.setAttribute('aria-label', Lessons.shapeWords[i] + ': ' + words + (look(i) === 'yes' ? ', the answer' : look(i) === 'no' ? ', your answer' : '')); b.disabled = still; b.setAttribute('data-f', 'c' + i); if (!still) b.setAttribute('aria-pressed', String(look(i) === 'on')); b.onclick = function () { tap(i); }; g.appendChild(b); });
+    view.appendChild(g);
+  }
+  function told(strong, words) { var d = make('div', 'say'); d.setAttribute('aria-live', 'polite'); if (strong) d.appendChild(make('b', '', strong)); if (words) d.appendChild(make('span', '', words)); view.appendChild(d); }
+  function drawLive() {
+    var l = Lessons.find(live.lesson); if (!l) return home();
+    $('title').textContent = live.group; $('sub').textContent = l.id + ' ' + l.t;
+    if (live.q < 0) {
+      var w = make('div', 'wait'); w.appendChild(make('h2', '', 'Eyes on the big screen')); w.appendChild(make('p', '', 'Questions will show up here by themselves.')); view.appendChild(w); return;
+    }
+    var c = l.checks[live.q], m = Lessons.mixed(c, l.id + live.q), pick = mine[live.q];
+    view.appendChild(make('h2', '', c.q)); if (c.p) picture(c.p);
+    choices(m.list, function (i) { return live.show ? (i === m.right ? 'yes' : i === pick ? 'no' : '') : i === pick ? 'on' : ''; }, function (i) { answer(live.q, i); }, live.show);
+    if (live.show) told(pick === undefined ? 'The answer is ' + m.list[m.right] + '.' : pick === m.right ? 'You got it.' : 'Not this time.', c.y);
+    else told(pick === undefined ? '' : sentTo[live.q] === pick ? 'Sent.' : 'Sending…', pick === undefined ? 'Tap your answer.' : 'You can change it until Mr. Betz shows the answer.');
+  }
+  function home() {
+    $('title').textContent = 'Choir lessons'; $('sub').textContent = 'Practice on your own';
+    if (LessonLive.ready()) {
+      var f = make('form', 'banner'), l = make('label', '', 'In class? Type the code on the big screen.'), box = make('input'), go = make('button', 'go', busy ? 'Joining…' : 'Join');
+      box.id = 'code'; l.htmlFor = 'code'; box.inputMode = 'numeric'; box.maxLength = 4; box.autocomplete = 'off'; box.value = typed; box.setAttribute('data-f', 'code'); box.oninput = function () { typed = box.value.replace(/\D/g, ''); box.value = typed; }; go.type = 'submit'; go.disabled = busy;
+      f.onsubmit = function (e) { e.preventDefault(); if (!busy) join(typed); }; f.appendChild(l); f.appendChild(box); f.appendChild(go); view.appendChild(f);
+      if (note) { var n = make('p', 'bad', note); n.setAttribute('role', 'alert'); view.appendChild(n); }
+    }
+    view.appendChild(make('p', '', 'Or practice on your own with any lesson. Nothing here is graded or saved.'));
+    var g = make('div', 'units');
+    Lessons.units.forEach(function (u) { var s = make('section'); s.appendChild(make('h3', '', u.n + '. ' + u.t)); s.appendChild(make('p', '', u.d)); u.lessons.forEach(function (l) { var b = make('button', '', l.id + ' ' + l.t); b.onclick = function () { solo = { l: l, step: 0, picks: {}, extra: null, right: 0, tried: 0 }; draw(); scrollTo(0, 0); }; s.appendChild(b); }); g.appendChild(s); });
+    view.appendChild(g);
+  }
+  function drawSolo() {
+    var l = solo.l, card = l.cards[solo.step], k = solo.step - l.cards.length, bar = make('div', 'bar'), last = l.cards.length + l.checks.length;
+    $('title').textContent = l.id + ' ' + l.t; $('sub').textContent = solo.step < last ? (solo.step + 1) + ' of ' + last : '';
+    if (card) {
+      view.appendChild(make('h2', '', card.h)); card.t.forEach(function (x) { view.appendChild(make('p', '', x)); }); picture(card.p); Lessons.build(view);
+      var d = make('p', 'do'); d.appendChild(make('b', '', 'Try it: ')); d.appendChild(document.createTextNode(card.do)); view.appendChild(d);
+      if (card.play) { var hear = put('Hear it', function () { if (quiet) return hush(); hear.textContent = 'Stop'; quiet = Lessons.play(card.p, function () { quiet = null; hear.textContent = 'Hear it'; }, view); }); }
+    } else if (k < l.checks.length) check(l.checks[k], Lessons.mixed(l.checks[k], l.id + k), k);
+    else if (solo.extra) check(solo.extra.c, solo.extra.m, 'x');
+    else {
+      var n = l.checks.filter(function (c, i) { return solo.picks[i] === Lessons.mixed(c, l.id + i).right; }).length;
+      view.appendChild(make('h2', '', 'That’s the lesson')); view.appendChild(make('p', '', 'You got ' + n + ' of ' + l.checks.length + ' right the first time.' + (l.more ? ' Want more practice?' : '')));
+    }
+    view.appendChild(bar);
+    if (solo.step) bar.insertBefore(btn('Back', function () { solo.extra = null; solo.step--; draw(); }), bar.firstChild);
+    if (solo.step < last) { var next = put('Next', function () { solo.step++; draw(); scrollTo(0, 0); }, 'go'); if (!card && solo.picks[k] === undefined) next.disabled = true, next.className = ''; }
+    else {
+      if (l.more) put(solo.extra ? 'Another one' : 'More practice', function () { var c = Lessons.more(l.more); solo.extra = { c: c, m: Lessons.mixed(c, Math.random()) }; delete solo.picks.x; draw(); }, 'go');
+      var i = Lessons.all.indexOf(l) + 1, after = Lessons.all[i]; if (after) put('Next lesson', function () { solo = { l: after, step: 0, picks: {}, extra: null, right: 0, tried: 0 }; draw(); scrollTo(0, 0); }, l.more ? '' : 'go');
+    }
+    if (solo.extra && solo.tried) $('sub').textContent = solo.right + ' of ' + solo.tried + ' right';
+    put('All lessons', function () { solo = null; draw(); });
+    function btn(words, go, cls) { var b = make('button', cls || '', words); b.setAttribute('data-f', words === 'Back' ? 'back' : 'b' + words); b.onclick = go; return b; }
+    function put(words, go, cls) { return bar.appendChild(btn(words, go, cls)); }
+    function check(c, m, key) {
+      var pick = solo.picks[key], over = pick !== undefined;
+      view.appendChild(make('h2', '', c.q)); if (c.p) picture(c.p);
+      choices(m.list, function (i) { return over ? (i === m.right ? 'yes' : i === pick ? 'no' : '') : ''; }, function (i) { solo.picks[key] = i; if (key === 'x') { solo.tried++; if (i === m.right) solo.right++; } draw(); }, over);
+      told(over ? (pick === m.right ? 'You got it.' : 'Not this time.') : '', over ? c.y : 'Tap your answer.');
+    }
+  }
+  var wide = innerWidth; addEventListener('resize', function () { if (innerWidth !== wide) { wide = innerWidth; draw(); } });
+  var start = /[?&]code=([0-9]{4})(&|$)/.exec(location.search); draw(); if (start && LessonLive.ready()) join(start[1]);
+})();
+</script></body></html>
